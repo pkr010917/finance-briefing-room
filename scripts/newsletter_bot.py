@@ -1,13 +1,13 @@
 """
 금융 데일리 뉴스레터 → 텔레그램 자동 발송 봇
-- Anthropic API(웹 검색 도구 포함)로 뉴스레터 생성
+- Gemini API(Google 검색 도구 포함)로 뉴스레터 생성
 - 텔레그램 봇 API로 발송
 - data/history.json에 과거 주제를 저장해 중복 주제 방지
 - 리서치한 기사를 거시 트렌드별로 분류해 data/trends.json에 축적
   (분류 결과는 웹사이트의 '관련 기사' 목록에 표시됨)
 
 필요 환경변수:
-  ANTHROPIC_API_KEY  : Anthropic API 키
+  GEMINI_API_KEY  : Anthropic API 키
   TELEGRAM_BOT_TOKEN : 텔레그램 봇 토큰 (BotFather에서 발급)
   TELEGRAM_CHAT_ID   : 뉴스레터를 받을 채팅 ID
 """
@@ -22,14 +22,15 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-import anthropic
+from google import genai
+from google.genai import types
 import requests
 
 import jobs as jobs_registry
 import rss_feeds
 
 # ────────────────────────── 설정 ──────────────────────────
-MODEL = "claude-sonnet-5"        # 품질/비용 균형이 좋은 모델
+MODEL = os.environ.get("GEMINI_MODEL") or "gemini-3.8-flash"
 MAX_TOKENS = 8000                # 뉴스레터가 길기 때문에 넉넉하게
 # 하이브리드 구조: 은행·정책 뉴스는 RSS로 공짜로 모으고(rss_feeds.py),
 # 검색은 RSS가 못 잡는 채용 공고·마감일에만 쓴다. 검색 1회마다 기사 본문이
@@ -231,7 +232,7 @@ def build_prompt(
 {feed_block}
 
 ## 2단계: 아직 모르는 채용 공고만 웹 검색
-위 피드에는 채용 공고가 잘 잡히지 않습니다. **채용 관련해서만** web_search를 최대 {MAX_WEB_SEARCHES}회 쓰세요.
+위 피드에는 채용 공고가 잘 잡히지 않습니다. **채용 관련해서만** Google 검색을 최대 {MAX_WEB_SEARCHES}회 쓰세요.
 (예: "은행 신입행원 채용 공고", "금융공기업 채용 마감") 은행·정책 뉴스는 검색하지 마세요 — 이미 위에 있습니다.
 
 ### 이미 대장에 있는 공고 (다시 보고하지 마세요)
@@ -265,12 +266,12 @@ def build_prompt(
 
 단, 지속적인 팔로업이 필요한 중요 주제(예: 진행 중인 입법, 금리 사이클)는 [팔로업] 태그를 달아 "새로운 진전이 있을 때만" 포함할 수 있습니다.
 과거 맥락(인과관계)이 이해에 필요한 기사는 과거 내용을 추가 리서치해 [배경·과거] 태그로 표시하고, 최신 뉴스에는 [최신] 태그를 다세요.
-정말 새 주제가 없어 과거 내용을 써야 한다면 반드시 [과거뉴스] 태그로 표시하세요.
+오늘 또는 어제 발행된 기사만 최신 뉴스로 다루고, 과거 내용은 배경으로만 표시하세요. 기사마다 발행일과 원문 URL을 표시하세요. 신규 채용공고는 공식 채용 페이지에서 접수기간을 확인한 경우만 보고하세요.
 
 ## 3단계: 뉴스레터 작성
 각 기사마다 핵심 수치와 배경, 의미(So What)를 담아 알차게 쓰세요.
 기본적으로 위 요약문만으로 작성하세요. 그것만으로 의미를 쓸 수 없는 결정적인 기사가 있을 때에만
-web_fetch로 본문을 읽으세요 (최대 {MAX_WEB_FETCHES}건, 대개 0~1건이면 충분합니다).
+RSS 요약으로 확인 가능한 사실만 쓰고 부족한 내용은 추측하지 마세요.
 
 ### 서식 — 아래 틀을 그대로 따르세요
 독자는 매일 아침 같은 모양의 브리핑을 받아야 합니다. 줄 순서, 기호, 빈 줄까지 아래와 똑같이 맞추세요.
@@ -366,74 +367,32 @@ web_fetch로 본문을 읽으세요 (최대 {MAX_WEB_FETCHES}건, 대개 0~1건�
 </columns>"""
 
 
-def generate_newsletter(client: anthropic.Anthropic, prompt: str) -> str:
-    messages = [{"role": "user", "content": prompt}]
-
-    for attempt in range(MAX_RESUMES + 1):
-        response = client.messages.create(
-            model=MODEL,
-            max_tokens=MAX_TOKENS,
-            # Sonnet 5부터는 이 설정을 생략하면 '생각하기'가 자동으로 켜져서
-            # MAX_TOKENS를 생각에 써버리고 본문이 잘릴 수 있어 명시적으로 끕니다.
-            # (대신 프롬프트 1단계에서 검색을 반드시 하도록 지시)
-            thinking={"type": "disabled"},
-            messages=messages,
-            tools=[
-                {
-                    # ⚠️ _20260209(자동 필터링) 버전은 내부적으로 코드 실행을 쓰는데,
-                    # 그 작업이 max_uses 한도를 함께 소모해 모델이 검색을 시작하기도 전에
-                    # 한도에 걸려 헛도는 문제가 있었습니다(2026-08-16 사고). 기본 버전을 씁니다.
-                    "type": "web_search_20250305",
-                    "name": "web_search",
-                    "max_uses": MAX_WEB_SEARCHES,
-                    "user_location": {
-                        "type": "approximate",
-                        "country": "KR",
-                        "timezone": "Asia/Seoul",
-                    },
-                },
-                {
-                    # RSS 요약만으로 So What을 쓰기 어려운 핵심 기사의 본문을 읽는 용도.
-                    # 대화에 이미 있는 URL만 가져올 수 있어 남용될 여지가 적다.
-                    "type": "web_fetch_20250910",
-                    "name": "web_fetch",
-                    "max_uses": MAX_WEB_FETCHES,
-                    "max_content_tokens": FETCH_CONTENT_TOKENS,
-                },
-            ],
-        )
-
-        usage = response.usage
-        print(
-            f"   [{attempt + 1}회차] 종료사유={response.stop_reason} "
-            f"입력 {usage.input_tokens:,} / 출력 {usage.output_tokens:,} 토큰"
-        )
-
-        # 서버측 검색 루프가 반복 한도에 걸려 잠시 멈춘 상태.
-        # 지금까지의 응답을 붙여 다시 요청하면 이어서 진행됩니다.
-        if response.stop_reason != "pause_turn":
-            break
-        messages = messages + [{"role": "assistant", "content": response.content}]
-    else:
-        raise RuntimeError(
-            f"검색 루프가 {MAX_RESUMES}번 이어붙인 뒤에도 끝나지 않았습니다. "
-            "MAX_WEB_SEARCHES를 줄이거나 프롬프트를 단순화하세요."
-        )
-
-    # end_turn이 아니면 모델이 뉴스레터를 완성하지 못한 것 — 발송하지 않고 실패시킵니다.
-    if response.stop_reason != "end_turn":
-        raise RuntimeError(
-            f"모델이 정상 종료하지 않았습니다 (stop_reason={response.stop_reason}). "
-            "max_tokens면 MAX_TOKENS를 늘리고, refusal이면 프롬프트를 확인하세요."
-        )
-
-    # 텍스트 블록만 이어붙임 (검색 결과 블록 등은 제외)
-    text = "".join(
-        block.text for block in response.content if block.type == "text"
+def generate_newsletter(client: genai.Client, prompt: str) -> str:
+    response = client.models.generate_content(
+        model=MODEL,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            max_output_tokens=MAX_TOKENS,
+            tools=[types.Tool(google_search=types.GoogleSearch())],
+        ),
     )
-    if not text.strip():
-        raise RuntimeError(f"모델 응답에 텍스트가 없습니다: {response}")
-    return text
+    candidate = response.candidates[0] if response.candidates else None
+    if not candidate or candidate.finish_reason != types.FinishReason.STOP:
+        raise RuntimeError("Gemini 응답이 정상 종료되지 않았습니다.")
+    grounding = candidate.grounding_metadata
+    queries = getattr(grounding, "web_search_queries", None) or []
+    chunks = getattr(grounding, "grounding_chunks", None) or []
+    print(f"   검색 쿼리 {len(queries)}건 / 검색 출처 {len(chunks)}건")
+    usage = response.usage_metadata
+    if usage:
+        print(f"   입력 {usage.prompt_token_count} / 전체 {usage.total_token_count} 토큰")
+    if not response.text or not response.text.strip():
+        raise RuntimeError("Gemini 응답에 본문이 없습니다.")
+    result = response.text
+    if not chunks:
+        # RSS 뉴스는 계속 제공하되 검색 근거가 없는 신규 채용공고는 저장하지 않는다.
+        result = re.sub(r"<jobs>.*?</jobs>", "<jobs>[]</jobs>", result, flags=re.DOTALL)
+    return result
 
 
 def validate_newsletter(body: str, topics: list[str]) -> None:
@@ -669,13 +628,13 @@ def send_to_telegram(bot_token: str, chat_id: str, text: str) -> None:
 
 # ────────────────────────── 메인 ──────────────────────────
 def main() -> None:
-    api_key = os.environ.get("ANTHROPIC_API_KEY")
+    api_key = os.environ.get("GEMINI_API_KEY")
     bot_token = os.environ.get("TELEGRAM_BOT_TOKEN")
     chat_id = os.environ.get("TELEGRAM_CHAT_ID")
 
     missing = [
         name for name, value in [
-            ("ANTHROPIC_API_KEY", api_key),
+            ("GEMINI_API_KEY", api_key),
             ("TELEGRAM_BOT_TOKEN", bot_token),
             ("TELEGRAM_CHAT_ID", chat_id),
         ] if not value
@@ -683,7 +642,7 @@ def main() -> None:
     if missing:
         sys.exit(f"환경변수가 설정되지 않았습니다: {', '.join(missing)}")
 
-    client = anthropic.Anthropic(api_key=api_key)
+    client = genai.Client(api_key=api_key)
 
     today = datetime.now(KST).date()
 
