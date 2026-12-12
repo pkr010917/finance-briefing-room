@@ -12,7 +12,7 @@
   3. 새 트렌드가 발견되면 trends.json에 추가하고, 해당 기사들을 미분류에서
      새 트렌드로 이동. 텔레그램으로도 알림 (토큰 설정이 있을 때만)
 
-필요 환경변수: ANTHROPIC_API_KEY (필수), TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID (선택)
+필요 환경변수: GEMINI_API_KEY (필수), TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID (선택)
 """
 
 import json
@@ -21,10 +21,11 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-import anthropic
+from google import genai
+from google.genai import types
 import requests
 
-MODEL = os.environ.get("DISCOVER_MODEL") or "claude-sonnet-5"
+MODEL = os.environ.get("DISCOVER_MODEL") or os.environ.get("GEMINI_MODEL") or "gemini-3.8-flash"
 
 # ── 발굴 기준 (2026-08-18 대폭 강화) ──────────────────────────
 # 하루에 5개가 한꺼번에 추가돼 8개 → 13개가 된 적이 있다. 그때 들어온 것들은
@@ -149,8 +150,8 @@ def notify_telegram(text: str) -> None:
 
 
 def main() -> None:
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        sys.exit("환경변수 ANTHROPIC_API_KEY가 없습니다")
+    if not os.environ.get("GEMINI_API_KEY"):
+        sys.exit("환경변수 GEMINI_API_KEY가 없습니다")
 
     data = json.loads(TRENDS_FILE.read_text(encoding="utf-8"))
     unclassified = data.get("unclassified", [])
@@ -172,26 +173,22 @@ def main() -> None:
         print("아직 충분히 쌓이지 않아 발굴을 건너뜁니다 (API 호출 없음)")
         return
 
-    client = anthropic.Anthropic()
+    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
     print(f"🔎 {MODEL}에게 새 트렌드 발굴 요청 중...")
-    response = client.messages.create(
+    response = client.models.generate_content(
         model=MODEL,
-        max_tokens=4000,
-        thinking={"type": "adaptive"},
-        messages=[{"role": "user", "content": build_prompt(data["trends"], unclassified)}],
-        output_config={"format": {"type": "json_schema", "schema": OUTPUT_SCHEMA}},
+        contents=build_prompt(data["trends"], unclassified),
+        config=types.GenerateContentConfig(
+            max_output_tokens=8000,
+            response_mime_type="application/json",
+            response_json_schema=OUTPUT_SCHEMA,
+        ),
     )
-    if response.stop_reason == "refusal":
-        print("모델이 응답을 거부했습니다. 다음 실행 때 다시 시도됩니다.")
-        return
-    if response.stop_reason != "end_turn":
-        sys.exit(f"비정상 종료 (stop_reason={response.stop_reason})")
-
-    # 시도했다는 사실 자체를 기록 — 결과와 무관하게 다음 시도까지 간격을 둔다
+    candidate = response.candidates[0] if response.candidates else None
+    if not candidate or candidate.finish_reason != types.FinishReason.STOP:
+        raise RuntimeError("Gemini 트렌드 발굴 응답 비정상 종료")
+    new_trends = json.loads(response.text)["new_trends"]
     data["lastDiscoveryAt"] = datetime.now(KST).isoformat()
-
-    text = next(b.text for b in response.content if b.type == "text")
-    new_trends = json.loads(text)["new_trends"]
     if not new_trends:
         print("새 트렌드 없음 — 미분류 기사가 아직 흐름을 이루지 않습니다")
         save(data)
