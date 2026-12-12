@@ -30,7 +30,8 @@ jobs:
 
       - name: Newsletter → Telegram + article archive
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python scripts/newsletter_bot.py
@@ -38,11 +39,30 @@ jobs:
       - name: Discover new trends
         if: ${{ !cancelled() }} # 뉴스레터가 실패해도 발굴은 시도
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DISCOVER_MODEL: ${{ vars.DISCOVER_MODEL }}
         run: python scripts/discover_trends.py
+
+      - name: Notify on failure
+        if: ${{ failure() }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python - <<'PY'
+          import os, requests
+          token = os.environ.get("TELEGRAM_BOT_TOKEN")
+          chat = os.environ.get("TELEGRAM_CHAT_ID")
+          if token and chat:
+              try:
+                  r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", json={"chat_id": chat, "text": "금융 브리핑 룸 실행 실패. GitHub Actions 로그를 확인하세요."}, timeout=30)
+                  print("오류 알림 상태:", r.status_code)
+              except requests.RequestException:
+                  print("오류 알림 전송 실패")
+          PY
 
       - name: Commit and push
         if: ${{ !cancelled() }}
