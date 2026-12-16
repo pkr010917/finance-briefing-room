@@ -114,23 +114,52 @@ class NewsletterTests(unittest.TestCase):
             bot.generate_newsletter(self.client, "test")
         self.assertIsNone(self.generate.call_args.kwargs["config"].thinking_config)
 
-    def test_dry_run_validates_without_telegram_or_files(self):
-        self.enterContext(patch.dict(os.environ, {"GEMINI_API_KEY": "test"}, clear=True))
+    def setup_pipeline(self, live=False):
+        env = {"GEMINI_API_KEY": "test"}
+        if live:
+            env.update(TELEGRAM_BOT_TOKEN="test", TELEGRAM_CHAT_ID="test")
+        self.enterContext(patch.dict(os.environ, env, clear=True))
         self.enterContext(patch.object(bot.genai, "Client", return_value=self.client))
         article = dict(time="09:00", title="기사", press="신문", summary="요약", url="https://example.org")
         self.enterContext(patch.object(bot.rss_feeds, "fetch_all", return_value=([article] * 10, [])))
         self.enterContext(patch.object(bot.rss_feeds, "fetch_opinions", return_value=([], [])))
-        send = self.enterContext(patch.object(bot, "send_to_telegram"))
-        write = self.enterContext(patch.object(Path, "write_text"))
-        body = bot.NEWSLETTER_START + "\n오늘의 요약\n1️⃣\n" + "기사 " * 200 + "\n2️⃣\n4️⃣"
+        self.send = self.enterContext(patch.object(bot, "send_to_telegram"))
+        self.write = self.enterContext(patch.object(Path, "write_text"))
+        return bot.NEWSLETTER_START + "\n오늘의 요약\n1️⃣\n" + "기사 " * 200 + "\n2️⃣\n4️⃣"
+
+    def test_dry_run_validates_without_telegram_or_files(self):
+        body = self.setup_pipeline()
         self.generate.return_value = response(text=body + "\n<topics>기준금리</topics>")
         bot.main(dry_run=True)
         self.assertIn("진단 완료", self.log.getvalue())
         self.generate.return_value = response(text=body)
         with self.assertRaisesRegex(RuntimeError, "topics"):
             bot.main(dry_run=True)
-        send.assert_not_called()
-        write.assert_not_called()
+        self.send.assert_not_called()
+        self.write.assert_not_called()
+
+    def test_live_retry_delivers_only_the_validated_replacement(self):
+        body = self.setup_pipeline(live=True)
+        self.generate.side_effect = [
+            response("MAX_TOKENS", "미완성 뉴스"), response(text=body + "\n<topics>금리</topics>")
+        ]
+        bot.main()
+        self.send.assert_called_once()
+        delivered = self.send.call_args.args[2]
+        self.assertNotIn("미완성 뉴스", delivered)
+        self.assertIn("신규 공고를 확인하지 못했습니다", delivered)
+        self.assertIn(bot.SITE_FOOTER, delivered)
+        self.assertTrue(self.write.called)
+
+    def test_send_failure_never_retries_or_saves(self):
+        body = self.setup_pipeline(live=True)
+        self.generate.return_value = response(text=body + "\n<topics>금리</topics>")
+        self.send.side_effect = RuntimeError("전송 오류")
+        with self.assertRaisesRegex(RuntimeError, "전송 오류"):
+            bot.main()
+        self.generate.assert_called_once()
+        self.send.assert_called_once()
+        self.write.assert_not_called()
 
 
 if __name__ == "__main__":
