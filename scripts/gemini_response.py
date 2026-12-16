@@ -33,6 +33,11 @@ def generate_checked(client, *, model, prompt, config, task):
     queries = len(getattr(grounding, "web_search_queries", None) or [])
     chunks = len(getattr(grounding, "grounding_chunks", None) or [])
     usage = response.usage_metadata
+    parts = getattr(getattr(candidate, "content", None), "parts", None) or []
+    print("Google search calls reported:", sum(
+        p.tool_call is not None and p.tool_call.tool_type == types.ToolType.GOOGLE_SEARCH_WEB
+        for p in parts
+    ))
 
     def count(field):
         value = getattr(usage, field, None)

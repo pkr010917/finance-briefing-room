@@ -656,6 +656,24 @@ def main(*, dry_run: bool = False) -> None:
 
     today = datetime.now(KST).date()
 
+    if dry_run:
+        # 진단 브랜치에서만 쓰는 대조 실험. 검색 응답과 URL은 출력하거나 저장하지 않는다.
+        prompt = (
+            f"오늘은 {today}입니다. Google 검색으로 한국 금융권의 이번 달 신입·인턴 채용 소식을 "
+            "검색 2회 이내로 확인하세요. 은행, 금융공기업, 증권사 채용 게시판을 대상으로 "
+            "현재 접수 가능한 공고의 제목과 마감일을 근거를 인용하여 짧게 설명하세요. "
+            "접수 중인 공고가 없더라도 어느 채용 게시판을 확인했는지 출처와 함께 설명하세요."
+        )
+        generate_checked(
+            client, model=MODEL, task="jobs_probe", prompt=prompt,
+            config=types.GenerateContentConfig(
+                max_output_tokens=2000, tools=[types.Tool(google_search=types.GoogleSearch())],
+                thinking_config=types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW),
+                tool_config=types.ToolConfig(include_server_side_tool_invocations=True),
+            ),
+        )
+        return
+
     print("1) 과거 주제·트렌드·채용 대장 로드 중...")
     recent_topics = load_recent_topics()
     trend_titles = load_trend_titles()
