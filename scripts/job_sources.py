@@ -19,9 +19,15 @@ SOURCE_ERRORS = (requests.RequestException, ValueError)
 
 
 def _read(url):
-    response = requests.get(
-        url, timeout=(5, 12), headers={"User-Agent": "finance-briefing-room/1.0 (public job notices)"}
-    )
+    headers = {"User-Agent": "finance-briefing-room/1.0 (public job notices)"}
+    try:
+        response = requests.get(url, timeout=(5, 12), headers=headers)
+    except requests.Timeout:
+        # GitHub에서 목록 연결이 지연된 적이 있다. 상세 8건까지 반복하면 발송이 늦어진다.
+        if not url.startswith(KOFIA + "list.do"):
+            raise
+        print("채용 출처 금융투자협회 목록 응답 지연, 한 번 재시도")
+        response = requests.get(url, timeout=(12, 15), headers=headers)
     response.raise_for_status()
     return BeautifulSoup(response.content.decode("utf-8"), "html.parser")
 
@@ -157,5 +163,6 @@ def collect(today: date, read=_read):
         failed.add("금융투자협회 상세 조회 한도")
     for args in list(details.values())[:8]:
         check("금융투자협회 상세", _detail, args)
-    print(f"채용 수집 상세 조회 {min(len(details), 8)}건, 접수 중 {len(found)}건, 미확인 항목 {len(failed)}개")
+    print(f"채용 수집 금융투자협회 상세 조회 시도 {min(len(details), 8)}건, "
+          f"접수 중 {len(found)}건, 미확인 항목 {len(failed)}개")
     return found, sorted(failed)

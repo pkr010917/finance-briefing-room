@@ -2,6 +2,7 @@
 import io
 import sys
 import unittest
+from unittest.mock import Mock, patch
 from contextlib import redirect_stdout
 from datetime import date
 from pathlib import Path
@@ -90,6 +91,24 @@ class JobSourcesTests(unittest.TestCase):
         found, failed = sources.collect(TODAY, read)
         self.assertEqual([item["company"] for item in found], ["한국산업은행"])
         self.assertIn("금융투자협회 상세", failed)
+
+    @patch.object(sources.requests, "get")
+    def test_list_timeout_retries_once_then_continues(self, get):
+        url = sources.KOFIA + "list.do"
+        get.side_effect = [requests.ConnectTimeout(), Mock(content=str(board(url)).encode())]
+        self.assertEqual(len(list(sources._kofia(sources._read, 1))), 1)
+        self.assertEqual(get.call_count, 2)
+        self.assertGreater(get.call_args_list[1].kwargs["timeout"][0],
+                           get.call_args_list[0].kwargs["timeout"][0])
+        get.reset_mock()
+        get.side_effect = requests.ConnectTimeout()
+        with self.assertRaises(requests.ConnectTimeout):
+            sources._read(url)
+        self.assertEqual(get.call_count, 2)
+        get.reset_mock()
+        with self.assertRaises(requests.ConnectTimeout):
+            sources._read(sources.KOFIA + "view.do?seq=42")
+        self.assertEqual(get.call_count, 1)
 
 
 if __name__ == "__main__":
