@@ -33,7 +33,7 @@ class NewsletterTests(unittest.TestCase):
     def setUp(self):
         self.client = Mock()
         self.generate = self.client.models.generate_content
-        self.args = ([], [], [], "기존 공고", [])
+        self.args = ([], [], [], [])
         self.log = io.StringIO()
         self.enterContext(redirect_stdout(self.log))
 
@@ -65,13 +65,13 @@ class NewsletterTests(unittest.TestCase):
         self.assertNotIn("private-error", str(caught.exception) + self.log.getvalue())
         self.generate.assert_called_once()
 
-    def test_jobs_require_sources(self):
+    def test_model_jobs_are_ignored_even_with_search_metadata(self):
         text = '본문<jobs>[{"company":"은행"}]</jobs>'
         for has_sources in (False, True):
             self.generate.return_value = response(text=text, sources=has_sources)
             result = bot.generate_briefing(self.client, self.args, dry_run=False)
-            self.assertEqual(result[3], [{"company": "은행"}] if has_sources else [])
-            self.assertEqual(result[-1], has_sources)
+            self.assertEqual(result, ("본문", [], [], []))
+            self.assertNotIn("<jobs>", self.generate.call_args.kwargs["contents"])
 
     def test_only_recoverable_failures_get_one_search_free_retry(self):
         for reason in ("MAX_TOKENS", "TOO_MANY_TOOL_CALLS", "MALFORMED_FUNCTION_CALL", "UNEXPECTED_TOOL_CALL"):
@@ -84,13 +84,12 @@ class NewsletterTests(unittest.TestCase):
                 result = bot.generate_briefing(self.client, self.args, dry_run=False)
                 self.assertEqual(result[0], "완성된 본문")
                 self.assertEqual(result[3], [])
-                self.assertFalse(result[-1])
                 first, second = self.generate.call_args_list
-                self.assertIsNotNone(first.kwargs["config"].tools)
+                self.assertIsNone(first.kwargs["config"].tools)
                 self.assertEqual(first.kwargs["config"].thinking_config.thinking_level, "LOW")
                 self.assertIsNone(second.kwargs["config"].tools)
                 self.assertNotIn("Google 검색", second.kwargs["contents"])
-                self.assertIn("<jobs>[]</jobs>", second.kwargs["contents"])
+                self.assertIn("1️⃣ 2건, 2️⃣ 2건", second.kwargs["contents"])
 
     def test_dry_run_never_retries_and_live_stops_after_two_failures(self):
         for dry_run, attempts in ((True, 1), (False, 2)):
@@ -123,6 +122,7 @@ class NewsletterTests(unittest.TestCase):
         article = dict(time="09:00", title="기사", press="신문", summary="요약", url="https://example.org")
         self.enterContext(patch.object(bot.rss_feeds, "fetch_all", return_value=([article] * 10, [])))
         self.enterContext(patch.object(bot.rss_feeds, "fetch_opinions", return_value=([], [])))
+        self.collect = self.enterContext(patch.object(bot.job_sources, "collect", return_value=([], ["잡알리오"])))
         self.send = self.enterContext(patch.object(bot, "send_to_telegram"))
         self.write = self.enterContext(patch.object(Path, "write_text"))
         return bot.NEWSLETTER_START + "\n오늘의 요약\n1️⃣\n" + "기사 " * 200 + "\n2️⃣\n4️⃣"
@@ -147,7 +147,8 @@ class NewsletterTests(unittest.TestCase):
         self.send.assert_called_once()
         delivered = self.send.call_args.args[2]
         self.assertNotIn("미완성 뉴스", delivered)
-        self.assertIn("신규 공고를 확인하지 못했습니다", delivered)
+        self.assertIn("확인하지 못한 항목 · 잡알리오", delivered)
+        self.collect.assert_called_once()
         self.assertIn(bot.SITE_FOOTER, delivered)
         self.assertTrue(self.write.called)
 

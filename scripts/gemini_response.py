@@ -32,6 +32,7 @@ def generate_checked(client, *, model, prompt, config, task):
     grounding = getattr(candidate, "grounding_metadata", None)
     queries = len(getattr(grounding, "web_search_queries", None) or [])
     chunks = len(getattr(grounding, "grounding_chunks", None) or [])
+    search = f"reported_queries={queries} sources={chunks}" if config.tools or grounding else "search=disabled"
     usage = response.usage_metadata
 
     def count(field):
@@ -43,7 +44,7 @@ def generate_checked(client, *, model, prompt, config, task):
         f"limit={config.max_output_tokens} input={count('prompt_token_count')} "
         f"output={count('candidates_token_count')} thoughts={count('thoughts_token_count')} "
         f"tool_input={count('tool_use_prompt_token_count')} total={count('total_token_count')} "
-        f"reported_queries={queries} sources={chunks}",
+        f"{search}",
         flush=True,
     )
     if not candidate or candidate.finish_reason != types.FinishReason.STOP or block != "-":

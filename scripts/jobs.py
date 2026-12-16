@@ -2,7 +2,7 @@
 
 뉴스는 하루짜리 사건이지만 채용 공고는 '기간'이다. 그런데 이전에는 공고도 뉴스처럼
 매일 백지에서 검색해 백지에 썼기 때문에, 어제 찾은 공고가 오늘도 '새 공고'로 나갔다.
-그래서 공고는 대장에 쌓아두고, 검색은 '대장에 없는 것'만 찾게 한다.
+그래서 공고는 대장에 쌓아두고, 직접 조회한 공고 중 새로운 것만 추가한다.
 
 D-day는 반드시 여기서 마감일로부터 계산한다. 모델이 직접 쓰게 하면 검색 결과 조각을 보고
 추측한 값이 그대로 발송되는데, 틀려도 아무도 알아채지 못한다.
@@ -81,7 +81,7 @@ def prune(jobs: list[dict], today: date) -> tuple[list[dict], list[str]]:
 def merge(
     jobs: list[dict], found: list[dict], today: date
 ) -> tuple[list[dict], set[str], list[str]]:
-    """모델이 찾아온 공고를 대장에 합친다.
+    """직접 확인한 공고를 대장에 합친다.
 
     돌려주는 값: (갱신된 대장, 오늘 새로 추가된 공고의 열쇠들, 경고 문구들)
 
@@ -156,14 +156,14 @@ def _short(deadline: str) -> str:
     return f"{d.month}/{d.day}"
 
 
-def known_block(jobs: list[dict]) -> str:
-    """프롬프트에 넣을 '이미 아는 공고' 목록. 모델은 이 목록에 없는 것만 찾는다."""
-    if not jobs:
-        return "(아직 없음 — 오늘이 첫 수집입니다)"
-    return "\n".join(f"- {j['company']} {j['title']}" for j in jobs)
+def _label(job):
+    company, title = job["company"], job["title"]
+    if title.startswith((company, f"[{company}]")):
+        return title
+    return f"{company} {title}"
 
 
-def render_section(jobs: list[dict], added: set[str], today: date, *, has_sources: bool = True) -> str:
+def render_section(jobs: list[dict], added: set[str], today: date, *, failed_sources=()) -> str:
     """3️⃣ 섹션 전체를 만든다. 표준 서식과 어긋날 여지가 없도록 여기서 조립한다."""
     lines = ["3️⃣ 금융권 채용·취업", ""]
 
@@ -172,15 +172,19 @@ def render_section(jobs: list[dict], added: set[str], today: date, *, has_source
         lines.append("오늘 새로 확인된 공고")
         for j in new:
             lines.append(
-                f"▪️ [{j['group']}] {j['company']} {j['title']} — "
+                f"▪️ [{j['group']}] {_label(j)} — "
                 f"{dday(j['deadline'], today)} ({_short(j['deadline'])} 마감)"
             )
             if j["note"]:
                 lines.append(f"   {j['note']}")
-    elif not has_sources:
-        lines.append("오늘은 검색 근거가 없어 신규 공고를 확인하지 못했습니다.")
+            if j.get("url"):
+                lines.append(f"   {j['url']}")
+    elif failed_sources:
+        lines.append("채용 조회가 완료되지 않아 신규 공고 유무를 확정할 수 없습니다.")
     else:
-        lines.append("오늘 새로 확인된 공고는 없습니다.")
+        lines.append("조회한 게시판에서 새로 확인한 공고는 없습니다.")
+    if failed_sources:
+        lines.append("확인하지 못한 항목 · " + ", ".join(failed_sources))
 
     ongoing = [j for j in jobs if _key(j["company"], j["title"]) not in added]
     if ongoing:
@@ -192,7 +196,7 @@ def render_section(jobs: list[dict], added: set[str], today: date, *, has_source
             lines.append(f"[{group}]")
             for j in members:
                 lines.append(
-                    f"  · {j['company']} {j['title']} — "
+                    f"  · {_label(j)} — "
                     f"{dday(j['deadline'], today)} ({_short(j['deadline'])})"
                 )
 

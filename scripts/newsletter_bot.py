@@ -1,6 +1,6 @@
 """
 금융 데일리 뉴스레터 → 텔레그램 자동 발송 봇
-- Gemini API(Google 검색 도구 포함)로 뉴스레터 생성
+- Gemini API로 RSS 브리핑 작성, 공개 게시판에서 채용 공고 직접 조회
 - 텔레그램 봇 API로 발송
 - data/history.json에 과거 주제를 저장해 중복 주제 방지
 - 리서치한 기사를 거시 트렌드별로 분류해 data/trends.json에 축적
@@ -27,6 +27,7 @@ from google import genai
 from google.genai import types
 import requests
 
+import job_sources
 import jobs as jobs_registry
 import rss_feeds
 from gemini_response import GenerationStopped, generate_checked
@@ -34,7 +35,6 @@ from gemini_response import GenerationStopped, generate_checked
 # ────────────────────────── 설정 ──────────────────────────
 MODEL = os.environ.get("GEMINI_MODEL") or "gemini-3.8-flash"
 MAX_TOKENS = 8000                # 뉴스레터가 길기 때문에 넉넉하게
-MAX_WEB_SEARCHES = 2             # 프롬프트에서 요청하는 횟수. 실제 검색 횟수는 모델이 결정한다.
 MAX_RSS_IN_PROMPT = 70           # 프롬프트에 넣을 RSS 기사 수 (입력 토큰 통제)
 MIN_RSS_ARTICLES = 10            # 이보다 적게 수집되면 피드 이상으로 보고 중단
 DATA_DIR = Path(__file__).parent.parent / "data"
@@ -174,49 +174,15 @@ def render_columns(chosen: list[dict]) -> str:
 
 
 # ────────────────────────── 뉴스레터 생성 ──────────────────────────
-def job_search_instructions(known_jobs: str) -> str:
-    return f"""## 2단계: 아직 모르는 채용 공고만 웹 검색
-위 피드에는 채용 공고가 잘 잡히지 않습니다. 채용에만 Google 검색을 사용하세요. 검색은 {MAX_WEB_SEARCHES}회 이내로 제한하세요.
-공식 채용 페이지에서 접수 기간을 확인한 신규 공고만 보고하세요.
-(예: "은행 신입행원 채용 공고", "금융공기업 채용 마감") 은행·정책 뉴스는 검색하지 마세요 — 이미 위에 있습니다.
-
-### 이미 대장에 있는 공고 (다시 보고하지 마세요)
-{known_jobs}
-
-이 목록에 있는 공고는 접수 마감일까지 자동으로 뉴스레터에 계속 표시되고 D-day도 자동 계산됩니다.
-**목록에 없는 공고만** 찾아서 아래 형식으로 보고하세요. 없으면 빈 배열을 쓰면 됩니다.
-뉴스레터 본문에 3️⃣ 섹션을 직접 쓰지 마세요 — 이 목록으로 자동 생성됩니다.
-
-뉴스레터 맨 끝(<articles> 블록 다음)에 붙이세요:
-<jobs>
-[
-  {{"company": "하나은행", "title": "2026 신입행원 공채", "group": "은행",
-    "deadline": "2026-09-16", "url": "https://...",
-    "note": "서류 → 필기(NCS) → 면접. 학력·전공 무관."}}
-]
-</jobs>
-
-- group은 반드시 다음 넷 중 하나: 은행 / 금융공기업 / 증권 / 기타
-  (보험·카드·핀테크·자산운용은 '기타', 산업은행·기업은행·예금보험공사 등은 '금융공기업')
-- deadline은 서류접수 **마감일**을 YYYY-MM-DD로. **연도를 반드시 확인하세요.**
-  마감일을 확실히 알 수 없는 공고는 아예 보고하지 마세요 (추측한 날짜는 틀린 D-day가 되어 계속 발송됩니다).
-- note는 전형 절차·자격요건을 한 줄로. D-day나 마감일은 note에 쓰지 마세요 (자동 계산됩니다)."""
-
-
 def build_prompt(
     recent_topics: list[str],
     trend_titles: list[str],
     rss_articles: list[dict],
-    known_jobs: str,
     opinions: list[dict],
     *,
-    search_jobs: bool = True,
+    compact: bool = False,
 ) -> str:
-    article_count = "2~3" if search_jobs else "2"
-    job_instructions = job_search_instructions(known_jobs) if search_jobs else (
-        "## 2단계: 채용 검색 생략\n외부 검색을 하지 마세요. 3️⃣은 프로그램이 기존 대장으로 작성합니다. "
-        "<articles> 뒤에 <jobs>[]</jobs>만 넣으세요. 1️⃣과 2️⃣은 각각 핵심 기사 2건씩만 쓰세요."
-    )
+    article_count = "2" if compact else "2~3"
     today = datetime.now(KST).strftime("%Y년 %m월 %d일 (%a)")
     opinion_block = (
         "\n".join(f"- {o['title']} ({o['press']})\n  {o['url']}" for o in opinions)
@@ -260,9 +226,7 @@ def build_prompt(
 
 {feed_block}
 
-{job_instructions}
-
-## 중복 방지 규칙 (중요)
+## 2단계: 중복 방지 규칙 (중요)
 아래는 최근 {HISTORY_DAYS}일간 이미 다룬 주제입니다. 동일한 주제는 다시 다루지 마세요.
 {topics_block}
 
@@ -319,7 +283,7 @@ RSS 요약으로 확인 가능한 사실만 쓰고 부족한 내용은 추측하
 - 기사 1건은 세 부분 고정입니다: `▪️ 제목 [트렌드명]` → 사실 2~3문장(3칸 들여쓰기) → `💡 의미:` 1~2문장.
   순서를 바꾸거나 일부를 빼지 마세요.
 - 섹션당 기사 수: 1️⃣ {article_count}건, 2️⃣ {article_count}건, 4️⃣ 1건.
-- **3️⃣ 섹션은 쓰지 마세요.** 2단계에서 보고한 공고로 자동 생성되어 끼워 넣어집니다.
+- **3️⃣ 섹션은 쓰지 마세요.** 프로그램이 별도로 수집한 공고를 넣습니다.
   2️⃣를 마치면 바로 4️⃣로 넘어가세요.
 - 섹션 사이에는 `━━━━━━━━━━━━━━━━━━` 구분선을 넣고, 4️⃣ 뒤에는 넣지 마세요.
 - **쓸 수 있는 이모지는 이것뿐입니다: 📬 1️⃣ 2️⃣ 3️⃣ 4️⃣ ▪️ 💡 ❓ 🗂 🔁**
@@ -368,41 +332,32 @@ RSS 요약으로 확인 가능한 사실만 쓰고 부족한 내용은 추측하
 </columns>"""
 
 
-def generate_newsletter(client, prompt, *, search_jobs=True):
+def generate_newsletter(client, prompt):
     # 3.8 Flash의 8,000토큰 한도는 추론과 본문이 공유한다. 다른 모델의 기본 설정은 유지한다.
     thinking = None
     if MODEL.removeprefix("models/") == "gemini-3.8-flash":
         thinking = types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW)
     return generate_checked(
-        client, task="newsletter" if search_jobs else "newsletter_rss",
+        client, task="newsletter",
         model=MODEL, prompt=prompt,
         config=types.GenerateContentConfig(
             max_output_tokens=MAX_TOKENS, thinking_config=thinking,
-            tools=[types.Tool(google_search=types.GoogleSearch())] if search_jobs else None,
         ),
     )
 
 
 def generate_briefing(client, prompt_args, *, dry_run):
-    """중단된 본문은 폐기한다. 운영 중 한도·도구 오류에만 검색 없이 한 번 다시 쓴다."""
+    """중단된 본문은 폐기한다. 운영 중 한도·도구 오류에만 분량을 줄여 한 번 다시 쓴다."""
     try:
-        raw, sources = generate_newsletter(client, build_prompt(*prompt_args))
+        raw, _ = generate_newsletter(client, build_prompt(*prompt_args))
     except GenerationStopped as exc:
         if dry_run or exc.block != "-" or exc.finish not in {
             "MAX_TOKENS", "TOO_MANY_TOOL_CALLS", "MALFORMED_FUNCTION_CALL", "UNEXPECTED_TOOL_CALL"
         }:
             raise
-        print(f"   {exc.finish} — 채용 검색을 생략하고 RSS 기사로 한 번만 재작성합니다.")
-        raw, _ = generate_newsletter(
-            client, build_prompt(*prompt_args, search_jobs=False), search_jobs=False
-        )
-        sources = 0
-
-    body, topics, articles, found_jobs, columns = extract_blocks(raw)
-    if not sources:
-        print("   검색 근거 없음 — 신규 채용 공고를 반영하지 않습니다.")
-        found_jobs = []
-    return body, topics, articles, found_jobs, columns, bool(sources)
+        print(f"   {exc.finish} — 기사 수를 줄여 한 번만 재작성합니다.")
+        raw, _ = generate_newsletter(client, build_prompt(*prompt_args, compact=True))
+    return extract_blocks(raw)
 
 
 def validate_newsletter(body: str, topics: list[str]) -> None:
@@ -492,13 +447,13 @@ def _json_block(newsletter: str, tag: str) -> tuple[list, re.Match | None]:
     return (parsed if isinstance(parsed, list) else []), match
 
 
-def extract_blocks(newsletter: str) -> tuple[str, list[str], list[dict], list[dict], list]:
-    """모델 응답을 (발송용 본문, 주제, 기사, 채용 공고, 칼럼 URL)로 나눈다.
+def extract_blocks(newsletter: str) -> tuple[str, list[str], list[dict], list]:
+    """모델 응답을 (발송용 본문, 주제, 기사, 칼럼 URL)로 나눈다.
 
     <topics>·<articles>·<jobs>·<columns>는 발송하지 않는 부속 데이터라 본문에서 잘라낸다.
     """
     raw_articles, articles_match = _json_block(newsletter, "articles")
-    raw_jobs, jobs_match = _json_block(newsletter, "jobs")
+    jobs_match = re.search(r"<jobs>", newsletter)  # 이전 형식의 모델 공고도 폐기
     column_urls, columns_match = _json_block(newsletter, "columns")
 
     topics: list[str] = []
@@ -519,7 +474,6 @@ def extract_blocks(newsletter: str) -> tuple[str, list[str], list[dict], list[di
         strip_preamble(body.strip()),
         topics,
         [a for a in raw_articles if isinstance(a, dict)],
-        [j for j in raw_jobs if isinstance(j, dict)],
         column_urls,
     )
 
@@ -688,23 +642,24 @@ def main(*, dry_run: bool = False) -> None:
             + "\n".join(f"  - {f}" for f in failures)
         )
 
-    print("3) 뉴스레터 생성 중... (채용 검색 포함, 1~2분 소요)")
+    print("3) 뉴스레터 생성 중... (RSS 기사 기반)")
     prompt_args = (
         recent_topics, trend_titles, rss_articles[:MAX_RSS_IN_PROMPT],
-        jobs_registry.known_block(open_jobs), opinions[:MAX_OPINIONS_IN_PROMPT],
+        opinions[:MAX_OPINIONS_IN_PROMPT],
     )
-    body, topics, articles, found_jobs, column_urls, has_sources = generate_briefing(
+    body, topics, articles, column_urls = generate_briefing(
         client, prompt_args, dry_run=dry_run
     )
     print(f"   생성 완료: 본문 {len(body)}자, 주제 {len(topics)}건, 기사 {len(articles)}건")
 
     print("4) 채용 3️⃣ 섹션 조립 중... (D-day는 마감일에서 직접 계산)")
+    found_jobs, failed_sources = job_sources.collect(today)
     open_jobs, added, warnings = jobs_registry.merge(open_jobs, found_jobs, today)
     for warning in warnings:
         print(f"   ⚠️  {warning}")
     print(f"   새 공고 {len(added)}건 추가, 접수 중 총 {len(open_jobs)}건")
     body, notes = jobs_registry.insert_section(
-        body, jobs_registry.render_section(open_jobs, added, today, has_sources=has_sources)
+        body, jobs_registry.render_section(open_jobs, added, today, failed_sources=failed_sources)
     )
     for note in notes:
         print(f"   ⚠️  {note}")

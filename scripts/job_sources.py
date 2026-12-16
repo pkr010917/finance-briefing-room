@@ -1,0 +1,161 @@
+"""공개 채용 게시판에서 접수 중인 공고와 근거 URL을 함께 읽는다."""
+from __future__ import annotations
+
+import re
+from datetime import date, datetime
+
+import requests
+from bs4 import BeautifulSoup
+
+from jobs import MAX_FUTURE_DAYS
+
+WOORI = "https://jrs.jobkorea.co.kr/wooribank"
+NH = "https://with.nonghyup.com/jbnf/"
+ALIO = "https://job.alio.go.kr"
+KOFIA = "https://www.kofia.or.kr/brd/m_96/"
+ENTRY = re.compile(r"신입|인턴|채용연계|공채|신규직원")
+FINANCE = re.compile(r"은행|금융|보험|보증|자산관리공사|한국투자공사|주택도시기금|한국예탁결제원")
+SOURCE_ERRORS = (requests.RequestException, ValueError)
+
+
+def _read(url):
+    response = requests.get(
+        url, timeout=(5, 12), headers={"User-Agent": "finance-briefing-room/1.0 (public job notices)"}
+    )
+    response.raise_for_status()
+    return BeautifulSoup(response.content.decode("utf-8"), "html.parser")
+
+
+def _text(tag):
+    if tag is None:
+        raise ValueError("필수 항목 누락")
+    return " ".join(tag.stripped_strings).strip()
+
+
+def _date(value, fmt):
+    return datetime.strptime(value, fmt).date()
+
+
+def _woori(read):
+    page = read(WOORI)
+    title = _text(page.title)
+    period = _text(page.select_one(".info-period"))
+    m = re.fullmatch(
+        r"(\d{4}\.\d{2}\.\d{2})\([월화수목금토일]\)\s*[-~]\s*"
+        r"((?:\d{4}\.)?\d{2}\.\d{2})\([월화수목금토일]\)(?:\s*\d{1,2}:\d{2})?\s*까지", period
+    )
+    if not m or "우리은행" not in title or not ENTRY.search(title):
+        raise ValueError("우리은행 모집요강 형식 변경")
+    start, end = m.groups()
+    if len(end) == 5:
+        end = start[:5] + end  # 연말에 연도가 모호하면 아래 기간 검사에서 제외
+    yield "우리은행", title, "은행", _date(start, "%Y.%m.%d"), _date(end, "%Y.%m.%d"), WOORI
+
+
+def _nh(read, keyword):
+    page = read(NH + "jbnfLst.do?srcAuthDsc=1&srcJbnfTinm=" + keyword)
+    links = page.select('a[onclick*="fn_jbnfDtl"]')
+    if not links and "진행중인 채용공고가 없습니다" not in page.get_text():
+        raise ValueError("농협은행 목록 인식 실패")
+    for link in links:
+        row = link.find_parent("tr")
+        cells = row.find_all("td") if row else []
+        match = re.search(r"fn_jbnfDtl\('(\d+)'\)", link["onclick"])
+        if len(cells) != 6 or not match:
+            raise ValueError("농협은행 공고 형식 변경")
+        company, title = _text(cells[2]), _text(link)
+        if "농협은행" not in company or keyword not in title or "파트타임" in _text(cells[0]):
+            continue
+        start, end = _text(cells[5]).split("~")
+        url = NH + "jbnfDtl.do?jbnfSqno=" + match[1]
+        yield company, title, "은행", date.fromisoformat(start.strip()), date.fromisoformat(end.strip()), url
+
+
+def _alio(read):
+    page = read(ALIO + "/recruit.do?detail_code=R600003&ing=2&pageSet=50")
+    links = page.select('a[href^="/recruitview.do?idx="]')
+    if not links:
+        raise ValueError("잡알리오 목록 확인 불가")
+    for link in links:
+        row = link.find_parent("tr")
+        cells = row.find_all("td") if row else []
+        if len(cells) != 9 or not re.fullmatch(r"/recruitview\.do\?idx=\d+", link["href"]):
+            raise ValueError("잡알리오 목록 형식 변경")
+        title, company, _, kind, posted, deadline, status = map(_text, cells[2:])
+        if status != "진행중" or not FINANCE.search(company) or not ENTRY.search(title + " " + kind):
+            continue
+        # 날짜 옆 사이트 자체 D-day는 사용하지 않는다.
+        end = re.fullmatch(r"(\d{2}\.\d{2}\.\d{2})(?:\s*D[+\-]\d+|\s*D-DAY)?", deadline)
+        if not end:
+            raise ValueError("잡알리오 마감일 형식 변경")
+        yield (company, title, "금융공기업", _date(posted, "%Y.%m.%d"),
+               _date("20" + end[1], "%Y.%m.%d"), ALIO + link["href"])
+
+
+def _kofia(read, page_number):
+    page = read(KOFIA + ("list.do" if page_number == 1 else f"list.do?page={page_number}"))
+    links = page.select('a[href*="view.do?seq="]')
+    if not links:
+        raise ValueError("금융투자협회 목록 인식 실패")
+    for link in links:
+        row = link.find_parent("tr")
+        cells = row.find_all("td") if row else []
+        match = re.search(r"view\.do\?seq=(\d+)(?:&|$)", link["href"])
+        if len(cells) < 3 or not match:
+            raise ValueError("금융투자협회 목록 형식 변경")
+        company, title = _text(cells[1]), _text(cells[2])
+        if ENTRY.search(title) and ("경력" not in title or re.search("신입|인턴", title)):
+            yield company, title, KOFIA + "view.do?seq=" + match[1]
+
+
+def _detail(read, company, title, url):
+    page = read(url)
+    fields = {_text(th): _text(th.find_next_sibling("td")) for th in page.select("th")
+              if _text(th) in {"제목", "회원사명", "접수기간"}}
+    if fields.get("제목") != title or fields.get("회원사명") != company or "접수기간" not in fields:
+        raise ValueError("목록과 상세 공고 불일치")
+    period = re.fullmatch(r"(\d{8})\s*~\s*(\d{8})", fields["접수기간"])
+    if not period:
+        raise ValueError("접수 기간 미확인")
+    group = "증권" if re.search("증권|선물", company) else "은행" if "은행" in company else "기타"
+    yield company, title, group, _date(period[1], "%Y%m%d"), _date(period[2], "%Y%m%d"), url
+
+
+def collect(today: date, read=_read):
+    """게시판별 실패를 격리하고, 상세 조회 한도나 일부 장애도 사용자에게 알린다."""
+    found, failed, details = [], set(), {}
+    sources = [
+        ("우리은행", _woori, ()), ("농협은행 신입", _nh, ("신입",)),
+        ("농협은행 인턴", _nh, ("인턴",)), ("잡알리오", _alio, ()),
+        ("금융투자협회 1쪽", _kofia, (1,)), ("금융투자협회 2쪽", _kofia, (2,)),
+    ]
+
+    def check(name, fetch, args):
+        count = 0
+        try:
+            for item in fetch(read, *args):
+                if fetch is _kofia:
+                    details[item[-1]] = item
+                    continue
+                company, title, group, start, end, url = item
+                if not company or not title or start > end or (end - today).days > MAX_FUTURE_DAYS:
+                    raise ValueError("공고 정보 이상")
+                if start <= today <= end:
+                    found.append(dict(company=company, title=title, group=group,
+                                      deadline=end.isoformat(), url=url))
+                    count += 1
+        except SOURCE_ERRORS as exc:
+            failed.add(name)
+            print(f"채용 출처 {name} 확인 실패 ({type(exc).__name__})")
+        else:
+            if fetch is not _detail:
+                print(f"채용 출처 {name} 조회 완료" + ("" if fetch is _kofia else f" 접수 중 {count}건"))
+
+    for source in sources:
+        check(*source)
+    if len(details) > 8:
+        failed.add("금융투자협회 상세 조회 한도")
+    for args in list(details.values())[:8]:
+        check("금융투자협회 상세", _detail, args)
+    print(f"채용 수집 상세 조회 {min(len(details), 8)}건, 접수 중 {len(found)}건, 미확인 항목 {len(failed)}개")
+    return found, sorted(failed)
