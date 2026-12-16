@@ -10,7 +10,12 @@ name: daily
 on:
   schedule:
     - cron: "0 22 * * 0-4" # UTC 22:00 (일~목) = 한국시간 월~금 아침 7:00
-  workflow_dispatch: # Actions 탭에서 "Run workflow" 버튼으로 수동 실행도 가능
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "진단만 실행 (Gemini 비용 발생 가능, 발송·저장 없음)"
+        type: boolean
+        default: true
 
 permissions:
   contents: write # 갱신된 data/를 저장소에 커밋하기 위해 필요
@@ -18,6 +23,9 @@ permissions:
 jobs:
   daily:
     runs-on: ubuntu-latest
+    env:
+      # 테스트 브랜치에서는 입력과 관계없이 발송 및 기록을 차단한다.
+      DRY_RUN: ${{ github.ref != 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -28,7 +36,15 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Diagnose newsletter without sending or saving
+        if: env.DRY_RUN == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: python scripts/newsletter_bot.py --dry-run
+
       - name: Newsletter → Telegram + article archive
+        if: env.DRY_RUN != 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
@@ -37,7 +53,7 @@ jobs:
         run: python scripts/newsletter_bot.py
 
       - name: Discover new trends
-        if: ${{ !cancelled() }} # 뉴스레터가 실패해도 발굴은 시도
+        if: ${{ !cancelled() && env.DRY_RUN != 'true' }} # 운영 시 뉴스레터가 실패해도 발굴은 시도
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
@@ -47,7 +63,7 @@ jobs:
         run: python scripts/discover_trends.py
 
       - name: Notify on failure
-        if: ${{ failure() }}
+        if: ${{ failure() && env.DRY_RUN != 'true' }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -65,7 +81,7 @@ jobs:
           PY
 
       - name: Commit and push
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.DRY_RUN != 'true' }}
         run: |
           git config user.name "briefing-bot"
           git config user.email "actions@github.com"
