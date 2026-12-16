@@ -7,7 +7,7 @@
   (분류 결과는 웹사이트의 '관련 기사' 목록에 표시됨)
 
 필요 환경변수:
-  GEMINI_API_KEY  : Anthropic API 키
+  GEMINI_API_KEY  : Gemini API 키
   TELEGRAM_BOT_TOKEN : 텔레그램 봇 토큰 (BotFather에서 발급)
   TELEGRAM_CHAT_ID   : 뉴스레터를 받을 채팅 ID
 """
@@ -15,6 +15,7 @@
 # 타입 표기를 실행 시점에 해석하지 않게 한다 (로컬 파이썬 3.9에서도 검증을 돌리기 위해)
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
@@ -28,6 +29,7 @@ import requests
 
 import jobs as jobs_registry
 import rss_feeds
+from gemini_response import generate_checked
 
 # ────────────────────────── 설정 ──────────────────────────
 MODEL = os.environ.get("GEMINI_MODEL") or "gemini-3.8-flash"
@@ -368,27 +370,15 @@ RSS 요약으로 확인 가능한 사실만 쓰고 부족한 내용은 추측하
 
 
 def generate_newsletter(client: genai.Client, prompt: str) -> str:
-    response = client.models.generate_content(
+    result, chunks = generate_checked(
+        client, task="newsletter",
         model=MODEL,
-        contents=prompt,
+        prompt=prompt,
         config=types.GenerateContentConfig(
             max_output_tokens=MAX_TOKENS,
             tools=[types.Tool(google_search=types.GoogleSearch())],
         ),
     )
-    candidate = response.candidates[0] if response.candidates else None
-    if not candidate or candidate.finish_reason != types.FinishReason.STOP:
-        raise RuntimeError("Gemini 응답이 정상 종료되지 않았습니다.")
-    grounding = candidate.grounding_metadata
-    queries = getattr(grounding, "web_search_queries", None) or []
-    chunks = getattr(grounding, "grounding_chunks", None) or []
-    print(f"   검색 쿼리 {len(queries)}건 / 검색 출처 {len(chunks)}건")
-    usage = response.usage_metadata
-    if usage:
-        print(f"   입력 {usage.prompt_token_count} / 전체 {usage.total_token_count} 토큰")
-    if not response.text or not response.text.strip():
-        raise RuntimeError("Gemini 응답에 본문이 없습니다.")
-    result = response.text
     if not chunks:
         # RSS 뉴스는 계속 제공하되 검색 근거가 없는 신규 채용공고는 저장하지 않는다.
         result = re.sub(r"<jobs>.*?</jobs>", "<jobs>[]</jobs>", result, flags=re.DOTALL)
@@ -420,7 +410,6 @@ def validate_newsletter(body: str, topics: list[str]) -> None:
         raise RuntimeError(
             "뉴스레터 점검 실패 — 발송하지 않았습니다:\n  - "
             + "\n  - ".join(problems)
-            + f"\n\n[본문 앞부분 300자]\n{body[:300]}"
         )
 
     for warning in check_format(body):
@@ -627,7 +616,7 @@ def send_to_telegram(bot_token: str, chat_id: str, text: str) -> None:
 
 
 # ────────────────────────── 메인 ──────────────────────────
-def main() -> None:
+def main(*, dry_run: bool = False) -> None:
     api_key = os.environ.get("GEMINI_API_KEY")
     bot_token = os.environ.get("TELEGRAM_BOT_TOKEN")
     chat_id = os.environ.get("TELEGRAM_CHAT_ID")
@@ -637,7 +626,7 @@ def main() -> None:
             ("GEMINI_API_KEY", api_key),
             ("TELEGRAM_BOT_TOKEN", bot_token),
             ("TELEGRAM_CHAT_ID", chat_id),
-        ] if not value
+        ] if not value and (not dry_run or name == "GEMINI_API_KEY")
     ]
     if missing:
         sys.exit(f"환경변수가 설정되지 않았습니다: {', '.join(missing)}")
@@ -718,6 +707,9 @@ def main() -> None:
     print("5) 발송 전 점검 중...")
     validate_newsletter(body, topics)
     print("   점검 통과")
+    if dry_run:
+        print("진단 완료 — 텔레그램 발송과 데이터 저장을 건너뜁니다.")
+        return
 
     print("6) 텔레그램 발송 중...")
     send_to_telegram(bot_token, chat_id, body + SITE_FOOTER)
@@ -735,4 +727,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dry-run", action="store_true", help="Gemini 생성과 검증만 수행")
+    main(dry_run=parser.parse_args().dry_run)

@@ -7,7 +7,7 @@
 동작:
   1. data/trends.json의 미분류(unclassified) 기사가 MIN_UNCLASSIFIED건 미만이면
      API를 호출하지 않고 그냥 종료 (비용 0)
-  2. 그 이상 쌓였으면 Claude에게 "이 기사들이 기존 트렌드와 구별되는
+  2. 그 이상 쌓였으면 Gemini에게 "이 기사들이 기존 트렌드와 구별되는
      새 거시 트렌드를 이루는가"를 물음
   3. 새 트렌드가 발견되면 trends.json에 추가하고, 해당 기사들을 미분류에서
      새 트렌드로 이동. 텔레그램으로도 알림 (토큰 설정이 있을 때만)
@@ -24,6 +24,7 @@ from pathlib import Path
 from google import genai
 from google.genai import types
 import requests
+from gemini_response import generate_checked
 
 MODEL = os.environ.get("DISCOVER_MODEL") or os.environ.get("GEMINI_MODEL") or "gemini-3.8-flash"
 
@@ -175,19 +176,17 @@ def main() -> None:
 
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
     print(f"🔎 {MODEL}에게 새 트렌드 발굴 요청 중...")
-    response = client.models.generate_content(
+    text, _ = generate_checked(
+        client, task="discovery",
         model=MODEL,
-        contents=build_prompt(data["trends"], unclassified),
+        prompt=build_prompt(data["trends"], unclassified),
         config=types.GenerateContentConfig(
             max_output_tokens=8000,
             response_mime_type="application/json",
             response_json_schema=OUTPUT_SCHEMA,
         ),
     )
-    candidate = response.candidates[0] if response.candidates else None
-    if not candidate or candidate.finish_reason != types.FinishReason.STOP:
-        raise RuntimeError("Gemini 트렌드 발굴 응답 비정상 종료")
-    new_trends = json.loads(response.text)["new_trends"]
+    new_trends = json.loads(text)["new_trends"]
     data["lastDiscoveryAt"] = datetime.now(KST).isoformat()
     if not new_trends:
         print("새 트렌드 없음 — 미분류 기사가 아직 흐름을 이루지 않습니다")
