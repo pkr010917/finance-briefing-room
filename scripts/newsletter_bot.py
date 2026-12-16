@@ -615,7 +615,7 @@ def main(*, dry_run: bool = False) -> None:
     trend_titles = load_trend_titles()
     open_jobs, closed = jobs_registry.prune(jobs_registry.load(), today)
     print(f"   최근 {HISTORY_DAYS}일 주제 {len(recent_topics)}건, 트렌드 {len(trend_titles)}개")
-    print(f"   접수 중인 채용 공고 {len(open_jobs)}건" + (f", 마감 처리 {len(closed)}건" if closed else ""))
+    print(f"   마감 전 채용·활동 공고 {len(open_jobs)}건" + (f", 마감 처리 {len(closed)}건" if closed else ""))
     for name in closed:
         print(f"   - 마감: {name}")
 
@@ -653,11 +653,11 @@ def main(*, dry_run: bool = False) -> None:
     print(f"   생성 완료: 본문 {len(body)}자, 주제 {len(topics)}건, 기사 {len(articles)}건")
 
     print("4) 채용 3️⃣ 섹션 조립 중... (D-day는 마감일에서 직접 계산)")
-    found_jobs, failed_sources = job_sources.collect(today)
+    found_jobs, failed_sources = job_sources.collect(today, known_urls={j.get("url") for j in open_jobs})
     open_jobs, added, warnings = jobs_registry.merge(open_jobs, found_jobs, today)
     for warning in warnings:
         print(f"   ⚠️  {warning}")
-    print(f"   새 공고 {len(added)}건 추가, 접수 중 총 {len(open_jobs)}건")
+    print(f"   새 공고 {len(added)}건 추가, 접수 예정 포함 총 {len(open_jobs)}건")
     body, notes = jobs_registry.insert_section(
         body, jobs_registry.render_section(open_jobs, added, today, failed_sources=failed_sources)
     )

@@ -7,7 +7,8 @@ from datetime import date, datetime
 import requests
 from bs4 import BeautifulSoup
 
-from jobs import MAX_FUTURE_DAYS
+import linkareer
+from jobs import MAX_FUTURE_DAYS, is_local
 
 WOORI = "https://jrs.jobkorea.co.kr/wooribank"
 NH = "https://with.nonghyup.com/jbnf/"
@@ -19,7 +20,7 @@ SOURCE_ERRORS = (requests.RequestException, ValueError)
 
 
 def _read(url):
-    headers = {"User-Agent": "finance-briefing-room/1.0 (public job notices)"}
+    headers = {"User-Agent": linkareer.USER_AGENT}
     try:
         response = requests.get(url, timeout=(5, 12), headers=headers)
     except requests.Timeout:
@@ -29,6 +30,9 @@ def _read(url):
         print("채용 출처 금융투자협회 목록 응답 지연, 한 번 재시도")
         response = requests.get(url, timeout=(12, 15), headers=headers)
     response.raise_for_status()
+    if url.endswith("/robots.txt"):
+        if "text/plain" not in response.headers.get("Content-Type", ""):
+            raise ValueError("접근 지침 확인 불가")
     return BeautifulSoup(response.content.decode("utf-8"), "html.parser")
 
 
@@ -70,11 +74,13 @@ def _nh(read, keyword):
         if len(cells) != 6 or not match:
             raise ValueError("농협은행 공고 형식 변경")
         company, title = _text(cells[2]), _text(link)
-        if "농협은행" not in company or keyword not in title or "파트타임" in _text(cells[0]):
+        if "농협은행" not in company or keyword not in title:
+            continue
+        if "파트타임" in _text(cells[0]) and not linkareer.ACTIVITY.search(linkareer.compact(title)):
             continue
         start, end = _text(cells[5]).split("~")
         url = NH + "jbnfDtl.do?jbnfSqno=" + match[1]
-        yield company, title, "은행", date.fromisoformat(start.strip()), date.fromisoformat(end.strip()), url
+        yield company, title, "은행", date.fromisoformat(start.strip()), date.fromisoformat(end.strip()), url, _text(cells[3])
 
 
 def _alio(read):
@@ -87,7 +93,7 @@ def _alio(read):
         cells = row.find_all("td") if row else []
         if len(cells) != 9 or not re.fullmatch(r"/recruitview\.do\?idx=\d+", link["href"]):
             raise ValueError("잡알리오 목록 형식 변경")
-        title, company, _, kind, posted, deadline, status = map(_text, cells[2:])
+        title, company, region, kind, posted, deadline, status = map(_text, cells[2:])
         if status != "진행중" or not FINANCE.search(company) or not ENTRY.search(title + " " + kind):
             continue
         # 날짜 옆 사이트 자체 D-day는 사용하지 않는다.
@@ -95,7 +101,7 @@ def _alio(read):
         if not end:
             raise ValueError("잡알리오 마감일 형식 변경")
         yield (company, title, "금융공기업", _date(posted, "%Y.%m.%d"),
-               _date("20" + end[1], "%Y.%m.%d"), ALIO + link["href"])
+               _date("20" + end[1], "%Y.%m.%d"), ALIO + link["href"], region)
 
 
 def _kofia(read, page_number):
@@ -127,12 +133,13 @@ def _detail(read, company, title, url):
     yield company, title, group, _date(period[1], "%Y%m%d"), _date(period[2], "%Y%m%d"), url
 
 
-def collect(today: date, read=_read):
+def collect(today: date, read=_read, *, known_urls=()):
     """게시판별 실패를 격리하고, 상세 조회 한도나 일부 장애도 사용자에게 알린다."""
     found, failed, details = [], set(), {}
     sources = [
         ("우리은행", _woori, ()), ("농협은행 신입", _nh, ("신입",)),
-        ("농협은행 인턴", _nh, ("인턴",)), ("잡알리오", _alio, ()),
+        ("농협은행 인턴", _nh, ("인턴",)), ("농협은행 활동", _nh, ("홍보대사",)),
+        ("농협은행 서포터즈", _nh, ("서포터즈",)), ("잡알리오", _alio, ()),
         ("금융투자협회 1쪽", _kofia, (1,)), ("금융투자협회 2쪽", _kofia, (2,)),
     ]
 
@@ -143,19 +150,23 @@ def collect(today: date, read=_read):
                 if fetch is _kofia:
                     details[item[-1]] = item
                     continue
-                company, title, group, start, end, url = item
+                company, title, group, start, end, url, *region = item
                 if not company or not title or start > end or (end - today).days > MAX_FUTURE_DAYS:
                     raise ValueError("공고 정보 이상")
-                if start <= today <= end:
-                    found.append(dict(company=company, title=title, group=group,
-                                      deadline=end.isoformat(), url=url))
+                if today <= end:
+                    activity = bool(linkareer.ACTIVITY.search(linkareer.compact(title)))
+                    source = {_woori: "우리은행", _nh: "농협은행", _alio: "잡알리오", _detail: "금융투자협회"}[fetch]
+                    found.append(dict(company=company, title=title, group=group, start=start.isoformat(),
+                                      deadline=end.isoformat(), url=url, source=source, activity=activity,
+                                      local=is_local(" ".join(region) or title),
+                                      note="학년·재학 요건 확인" if activity else ""))
                     count += 1
         except SOURCE_ERRORS as exc:
             failed.add(name)
             print(f"채용 출처 {name} 확인 실패 ({type(exc).__name__})")
         else:
             if fetch is not _detail:
-                print(f"채용 출처 {name} 조회 완료" + ("" if fetch is _kofia else f" 접수 중 {count}건"))
+                print(f"채용 출처 {name} 조회 완료" + ("" if fetch is _kofia else f" 마감 전 {count}건"))
 
     for source in sources:
         check(*source)
@@ -163,6 +174,9 @@ def collect(today: date, read=_read):
         failed.add("금융투자협회 상세 조회 한도")
     for args in list(details.values())[:8]:
         check("금융투자협회 상세", _detail, args)
+    secondary, missing = linkareer.collect(today, read, known_urls)
+    found.extend(secondary)
+    failed.update(missing)
     print(f"채용 수집 금융투자협회 상세 조회 시도 {min(len(details), 8)}건, "
-          f"접수 중 {len(found)}건, 미확인 항목 {len(failed)}개")
+          f"중복 제거 전 {len(found)}건, 미확인 항목 {len(failed)}개")
     return found, sorted(failed)

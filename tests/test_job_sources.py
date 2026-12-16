@@ -44,6 +44,7 @@ def board(url):
 
 class JobSourcesTests(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch.object(sources.linkareer, "collect", return_value=([], [])))
         self.log = io.StringIO()
         self.enterContext(redirect_stdout(self.log))
 
@@ -76,7 +77,7 @@ class JobSourcesTests(unittest.TestCase):
     def test_unavailable_is_not_no_vacancies_and_keeps_existing_jobs(self):
         found, failed = sources.collect(TODAY, lambda url: html("접속 오류"))
         self.assertFalse(found)
-        self.assertEqual(len(failed), 6)
+        self.assertEqual(len(failed), 8)
         active, _, _ = jobs.merge([], sources.collect(TODAY, board)[0], TODAY)
         section = jobs.render_section(active, set(), TODAY, failed_sources=failed)
         self.assertIn("확인하지 못한 항목", section)
@@ -84,12 +85,16 @@ class JobSourcesTests(unittest.TestCase):
         self.assertNotIn("조회한 게시판에서", section)
         self.assertIn("조회한 게시판에서", jobs.render_section([], set(), TODAY))
 
-    def test_not_yet_open_and_implausible_deadline(self):
+    def test_upcoming_separate_and_implausible_deadline(self):
         def read(url):
             return html(str(board(url)).replace("2026-12-10 ~ 2026-12-16", "2026-12-17 ~ 2026-12-25")
                         .replace("20270110", "20280110"))
         found, failed = sources.collect(TODAY, read)
-        self.assertEqual([item["company"] for item in found], ["한국산업은행"])
+        self.assertEqual([item["company"] for item in found], ["NH농협은행", "한국산업은행"])
+        active, added, _ = jobs.merge([], found, TODAY)
+        preview = jobs.render_section(active, added, TODAY)
+        self.assertIn("12/17 시작", preview)
+        self.assertNotIn("NH농협은행", preview.split("접수 예정")[0])
         self.assertIn("금융투자협회 상세", failed)
 
     @patch.object(sources.requests, "get")
