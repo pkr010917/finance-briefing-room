@@ -9,6 +9,24 @@
       "desc": "기준금리는 은행업의 모든 것이 시작되는 출발점입니다. 금리가 오르면 예대금리차와 순이자마진(NIM)이 벌어져 은행 이자이익에 유리하게 작용하고, 내려가면 대출 수요와 부동산 시장이 살아나는 대신 마진이 줄어듭니다. 2022년 글로벌 인플레이션과 함께 시작된 고금리 시대는 2024~2025년 네 차례 인하로 한 차례 방향을 틀었고, 이후에도 물가·환율·지정학 변수에 따라 인상과 인하 기대가 수시로 뒤집히고 있습니다. 이 흐름을 읽는 틀은 세 가지입니다. 한국은행 금통위가 어느 방향으로 움직이는지, 미국과의 금리 차가 환율에 어떤 압력을 주는지, 그리고 가계의 이자 부담(주택담보대출 금리)이 소비와 부동산으로 어떻게 번지는지입니다. 개별 금리 뉴스는 결국 이 큰 사이클의 어느 지점에 있는지를 보여주는 조각들입니다.",
       "articles": [
         {
+          "title": "내년 크레딧 만기 523조원…'특은채·A+회사채' 차환 시험대",
+          "press": "yna.co.kr",
+          "url": "https://www.yna.co.kr/view/AKR20261216053200008",
+          "date": "2026-12-16"
+        },
+        {
+          "title": "적정 환율은 얼마인가…금통위 내부서 평가 필요성 제기",
+          "press": "news.einfomax.co.kr",
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4449841",
+          "date": "2026-12-16"
+        },
+        {
+          "title": "[특징주] 은행주, '고금리 따른 신용위험' 부각에 이틀째 약세",
+          "press": "yna.co.kr",
+          "url": "https://www.yna.co.kr/view/AKR20261216060200008",
+          "date": "2026-12-16"
+        },
+        {
           "title": "국채발행 5조원 줄이는 정부…이형일 필요시 추가 축소 검토",
           "press": "yna.co.kr",
           "url": "https://www.yna.co.kr/view/AKR20261002038700002",
@@ -109,24 +127,6 @@
           "press": "yna.co.kr",
           "url": "https://www.yna.co.kr/view/AKR20260922032300008",
           "date": "2026-09-22"
-        },
-        {
-          "title": "'차관→경제사령탑' 첫 직행 이형일…물가·부동산 고차방정식 과제",
-          "press": "news.einfomax.co.kr",
-          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4436032",
-          "date": "2026-09-22"
-        },
-        {
-          "title": "신한증권 '증권, 급격한 영업환경 악화…주요 종목 목표가↓'",
-          "press": "yna.co.kr",
-          "url": "https://www.yna.co.kr/view/AKR20260921020400008",
-          "date": "2026-09-21"
-        },
-        {
-          "title": "쪼그라든 거래대금·금리 상승 '이중고'…증권업계 실적 타격 우려",
-          "press": "news.einfomax.co.kr",
-          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4435834",
-          "date": "2026-09-21"
         }
       ],
       "query": "한국은행 기준금리 인하"
@@ -399,6 +399,12 @@
       "desc": "금융그룹들이 단순 챗봇을 넘어 업무 방식·고객 접점·인력 구조까지 AI 중심으로 다시 짜는 흐름입니다. 계기는 금융당국의 망분리 규제 완화로, 클라우드와 생성형 AI를 은행 내부 업무에 쓸 수 있는 길이 열리면서 5대 금융그룹의 경쟁이 본격화됐습니다. 농협은행의 '에이전틱 AI 뱅크' 선언, KB금융의 '전 직원 AI 인재화'처럼 그룹 차원의 전환 전략이 잇따르고, AI가 스스로 업무를 처리하는 '에이전틱' 단계로 진화하는 것이 다음 승부처입니다. 이 트렌드는 점포 축소·인력 구조 재편과 맞물려 있어 금융권 취업 시장에도 직접적인 영향을 줍니다. AI 투자가 실제 비용 절감과 수익으로 이어지는지, 아니면 구호에 그치는지가 장기적인 판별 기준입니다.",
       "articles": [
         {
+          "title": "케이뱅크, AI 금융서비스 안전망 구축…위험관리 강화",
+          "press": "yna.co.kr",
+          "url": "https://www.yna.co.kr/view/AKR20261216068900002",
+          "date": "2026-12-16"
+        },
+        {
           "title": "국민은행, 네이버페이·한국정보통신·이지샵과 업무협약",
           "press": "hankyung.com",
           "url": "https://www.hankyung.com/article/202610064827i",
@@ -511,12 +517,6 @@
           "press": "ddaily.co.kr",
           "url": "https://www.ddaily.co.kr/page/view/2026081500021295121",
           "date": "2026-08-17"
-        },
-        {
-          "title": "[AI프리즘] 이제 공무원도 AI비서와 일한다",
-          "press": "yna.co.kr",
-          "url": "https://www.yna.co.kr/view/AKR20260813124300017?input=1195m",
-          "date": "2026-08-13"
         }
       ],
       "query": "은행 AI 전환 에이전틱"
@@ -1050,6 +1050,18 @@
       "query": "금융사고 내부통제",
       "articles": [
         {
+          "title": "신한금융, 화이트해커 직접 키운다…보안 역량 인재에 채용 우대도",
+          "press": "mt.co.kr",
+          "url": "https://www.mt.co.kr/finance/2026/12/16/2026121609284250006",
+          "date": "2026-12-16"
+        },
+        {
+          "title": "해커보다 먼저 허점 찾아라…은행권, 화이트해커 확보 총력",
+          "press": "yna.co.kr",
+          "url": "https://www.yna.co.kr/view/AKR20261216065800002",
+          "date": "2026-12-16"
+        },
+        {
           "title": "금융권 해킹 잇따르자…침해사고 발생에 징벌적 과징금 추진",
           "press": "news.einfomax.co.kr",
           "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4438303",
@@ -1156,18 +1168,6 @@
           "press": "yna.co.kr",
           "url": "https://www.yna.co.kr/view/AKR20261002042300017",
           "date": "2026-10-02"
-        },
-        {
-          "title": "증권사들, 금융위 국감 증인 피할 듯…업계 한숨 돌리나",
-          "press": "news.einfomax.co.kr",
-          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4437294",
-          "date": "2026-10-01"
-        },
-        {
-          "title": "'삼성 합병 개입' 정부 또 패소…엘리엇에 약 660억원 배상 판정",
-          "press": "mt.co.kr",
-          "url": "https://www.mt.co.kr/society/2026/10/01/2026100109155398176",
-          "date": "2026-10-01"
         }
       ]
     }
