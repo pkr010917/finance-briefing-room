@@ -163,7 +163,7 @@ def known_block(jobs: list[dict]) -> str:
     return "\n".join(f"- {j['company']} {j['title']}" for j in jobs)
 
 
-def render_section(jobs: list[dict], added: set[str], today: date) -> str:
+def render_section(jobs: list[dict], added: set[str], today: date, *, has_sources: bool = True) -> str:
     """3️⃣ 섹션 전체를 만든다. 표준 서식과 어긋날 여지가 없도록 여기서 조립한다."""
     lines = ["3️⃣ 금융권 채용·취업", ""]
 
@@ -177,6 +177,8 @@ def render_section(jobs: list[dict], added: set[str], today: date) -> str:
             )
             if j["note"]:
                 lines.append(f"   {j['note']}")
+    elif not has_sources:
+        lines.append("오늘은 검색 근거가 없어 신규 공고를 확인하지 못했습니다.")
     else:
         lines.append("오늘 새로 확인된 공고는 없습니다.")
 

@@ -4,6 +4,13 @@ import re
 from google.genai import errors, types
 
 
+class GenerationStopped(RuntimeError):
+    def __init__(self, task, finish, block):
+        super().__init__(f"Gemini {task} 생성 중단 (finish_reason={finish}, block_reason={block})")
+        self.finish = finish
+        self.block = block
+
+
 def _code(value):
     value = getattr(value, "value", value)
     return value if isinstance(value, str) and re.fullmatch(r"[A-Z0-9_]{1,64}", value) else "-"
@@ -40,7 +47,7 @@ def generate_checked(client, *, model, prompt, config, task):
         flush=True,
     )
     if not candidate or candidate.finish_reason != types.FinishReason.STOP or block != "-":
-        raise RuntimeError(f"Gemini {task} 생성 중단 (finish_reason={finish}, block_reason={block})")
+        raise GenerationStopped(task, finish, block)
     text = response.text
     if not text or not text.strip():
         raise RuntimeError(f"Gemini {task} 응답에 본문이 없습니다.")

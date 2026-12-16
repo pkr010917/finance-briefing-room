@@ -147,7 +147,7 @@ def notify_telegram(text: str) -> None:
             timeout=30,
         )
     except requests.RequestException as e:
-        print(f"⚠️  텔레그램 알림 실패 (발굴 결과는 저장됨): {e}")
+        print(f"⚠️  텔레그램 알림 실패 (발굴 결과는 저장됨): {type(e).__name__}")
 
 
 def main() -> None:
