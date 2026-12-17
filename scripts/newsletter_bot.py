@@ -16,7 +16,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import re
 import sys
@@ -27,6 +26,8 @@ from google import genai
 from google.genai import types
 import requests
 
+import briefing
+import storage
 import job_sources
 import jobs as jobs_registry
 import rss_feeds
@@ -38,10 +39,6 @@ MAX_TOKENS = 8000                # 뉴스레터가 길기 때문에 넉넉하게
 MAX_RSS_IN_PROMPT = 70           # 프롬프트에 넣을 RSS 기사 수 (입력 토큰 통제)
 MIN_RSS_ARTICLES = 10            # 이보다 적게 수집되면 피드 이상으로 보고 중단
 DATA_DIR = Path(__file__).parent.parent / "data"
-HISTORY_FILE = DATA_DIR / "history.json"
-TRENDS_FILE = DATA_DIR / "trends.json"
-COLUMNS_FILE = DATA_DIR / "columns.json"
-MAX_COLUMNS = 2                  # 뉴스레터 끝에 붙일 칼럼 수 (링크만)
 MAX_OPINIONS_IN_PROMPT = 15      # 모델에게 보여줄 칼럼 후보 수
 COLUMN_MEMORY = 40               # 최근 소개한 칼럼 URL 기억 수 (같은 글 재등장 방지)
 HISTORY_DAYS = 14                # 최근 14일 주제를 중복 방지에 사용
@@ -53,16 +50,15 @@ MAX_UNCLASSIFIED = 80            # 미분류 기사 보관 수
 # 발송 전 점검 기준 (아래를 못 채우면 실패 처리하고 발송하지 않음)
 MIN_BODY_LENGTH = 500            # 정상 뉴스레터는 보통 2000자 이상
 REQUIRED_SECTIONS = ["1️⃣", "2️⃣", "3️⃣", "4️⃣"]
-NEWSLETTER_START = "📬 금융 데일리 브리핑"  # 이 앞의 진행 멘트는 잘라냄
+NEWSLETTER_START = "📬 금융 데일리 브리핑"
 KST = timezone(timedelta(hours=9))
 
 # ── 표준 서식 ──
-# 아래 값들은 build_prompt()의 '서식 규칙'과 짝을 이룹니다.
+# 아래 값들은 상세 본문 조립의 '서식 규칙'과 짝을 이룹니다.
 # 한쪽만 고치면 매일 헛경고가 뜨므로 반드시 양쪽을 같이 고치세요.
 SUMMARY_MARKER = "오늘의 요약"    # 제목 다음에 오는 고정 문구 (인사말 방지)
 BULLET = "▪️"                    # 기사 한 건의 시작
 SOWHAT = "💡"                    # 기사의 '의미' 줄
-COLUMN_MARKER = "📖"             # 맨 끝 '읽어볼 만한 칼럼' 머리
 ALLOWED_EMOJI = {"📬", "💡", "❓", "🗂", "🔁", "📖"}
 # 숫자 이모지(1️⃣)와 ▪️·구분선(━)은 아래 범위에 걸리지 않으므로 따로 허용할 필요가 없습니다.
 EMOJI_PATTERN = re.compile("[\U0001f300-\U0001faff☀-➿]")
@@ -71,265 +67,20 @@ TELEGRAM_MSG_LIMIT = 4096        # 텔레그램 메시지 글자수 제한
 
 # 뉴스레터 맨 끝에 붙는 브리핑 룸 웹사이트 링크
 SITE_URL = "https://pkr010917.github.io/finance-briefing-room/"
-SITE_FOOTER = f"\n\n🖥 브리핑 룸에서 트렌드별로 모아보기\n{SITE_URL}"
+SITE_FOOTER = f"\n\n해설과 원문 · 채용 일정 보기\n{SITE_URL}"
 
 
-# ────────────────────────── 과거 주제 관리 ──────────────────────────
-def load_recent_topics() -> list[str]:
-    """최근 HISTORY_DAYS일 동안 다룬 주제 목록을 반환."""
-    if not HISTORY_FILE.exists():
-        return []
-    try:
-        history = json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError):
-        return []
-
-    cutoff = datetime.now(KST) - timedelta(days=HISTORY_DAYS)
-    topics: list[str] = []
-    for entry in history:
-        try:
-            entry_date = datetime.fromisoformat(entry["date"])
-        except (KeyError, ValueError):
-            continue
-        if entry_date.tzinfo is None:
-            entry_date = entry_date.replace(tzinfo=KST)
-        if entry_date >= cutoff:
-            topics.extend(entry.get("topics", []))
-    return topics
-
-
-def save_topics(topics: list[str]) -> None:
-    """오늘 다룬 주제를 history.json에 추가 저장."""
-    history = []
-    if HISTORY_FILE.exists():
-        try:
-            history = json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
-            history = []
-    history.append({
-        "date": datetime.now(KST).isoformat(),
-        "topics": topics,
-    })
-    # 파일이 무한정 커지지 않도록 최근 60개 항목만 유지
-    history = history[-60:]
-    HISTORY_FILE.write_text(
-        json.dumps(history, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-
-
-# ────────────────────────── 읽어볼 만한 칼럼 ──────────────────────────
-def load_recent_columns() -> list[str]:
-    """최근 소개한 칼럼 URL. 같은 글이 며칠 연속 나가지 않게 후보에서 뺀다."""
-    try:
-        saved = json.loads(COLUMNS_FILE.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return []
-    return [u for u in saved if isinstance(u, str)]
-
-
-def save_columns(previous: list[str], chosen: list[dict]) -> None:
-    urls = [c["url"] for c in chosen] + previous
-    COLUMNS_FILE.write_text(
-        json.dumps(urls[:COLUMN_MEMORY], ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-
-
-def pick_columns(pool: list[dict], urls: list) -> tuple[list[dict], list[str]]:
-    """모델이 고른 URL을 후보 목록에서 찾아온다.
-
-    목록에 없는 URL은 버린다. 모델이 링크를 지어내면 독자가 죽은 링크를 받게 되는데,
-    제목·언론사도 후보에서 그대로 가져오므로 오타나 각색이 끼어들 여지가 없다.
-    """
-    by_key = {rss_feeds.dedupe_key(a["url"]): a for a in pool}
-    chosen: list[dict] = []
-    warnings: list[str] = []
-    for url in urls:
-        if not isinstance(url, str):
-            continue
-        found = by_key.get(rss_feeds.dedupe_key(url))
-        if not found:
-            warnings.append(f"후보 목록에 없는 칼럼 링크라 제외 — {url[:70]}")
-            continue
-        if any(c["url"] == found["url"] for c in chosen):
-            continue
-        chosen.append(found)
-        if len(chosen) >= MAX_COLUMNS:
-            break
-    return chosen, warnings
-
-
-def render_columns(chosen: list[dict]) -> str:
-    """링크만 거는 블록. 본문 요약은 넣지 않는다.
-
-    언론사는 도메인(view.asiae.co.kr) 대신 피드 이름(아시아경제)을 쓴다 — 읽는 사람에게
-    도메인은 아무 의미가 없다.
-    """
-    blocks = [
-        f"· {c['title']} ({c.get('source', '').replace(' 오피니언', '') or c['press']})"
-        f"\n  {c['url']}"
-        for c in chosen
-    ]
-    return f"{COLUMN_MARKER} 읽어볼 만한 칼럼\n\n" + "\n\n".join(blocks)
-
-
-# ────────────────────────── 뉴스레터 생성 ──────────────────────────
-def build_prompt(
-    recent_topics: list[str],
-    trend_titles: list[str],
-    rss_articles: list[dict],
-    opinions: list[dict],
-    *,
-    compact: bool = False,
-) -> str:
-    article_count = "2" if compact else "2~3"
-    today = datetime.now(KST).strftime("%Y년 %m월 %d일 (%a)")
-    opinion_block = (
-        "\n".join(f"- {o['title']} ({o['press']})\n  {o['url']}" for o in opinions)
-        if opinions
-        else "(오늘은 후보가 없습니다 — 빈 배열을 쓰세요)"
-    )
-    topics_block = (
-        "\n".join(f"- {t}" for t in recent_topics)
-        if recent_topics
-        else "(없음 — 오늘이 첫 호)"
-    )
-    trends_block = "\n".join(f"- {t}" for t in trend_titles)
-    feed_block = "\n".join(
-        f"- [{a['time']}] {a['title']} ({a['press']})\n  {a['summary']}\n  {a['url']}"
-        for a in rss_articles
-    )
-    return f"""오늘은 {today}입니다. 한국 금융권 데일리 뉴스레터를 작성해주세요.
-
-## 1단계: 오늘 수집된 기사 (한경·연합뉴스·연합인포맥스·머니투데이 실시간 피드)
-아래는 방금 수집한 최신 기사 {len(rss_articles)}건입니다. 1️⃣2️⃣ 섹션은 **이 목록에서만** 고르세요.
-목록에 없는 내용을 기억으로 채워 넣지 마세요. url은 아래에 적힌 것을 그대로 쓰세요.
-같은 사안을 여러 언론사가 쓴 경우 하나로 합치세요.
-
-### 무엇이 '중요한' 뉴스인가 (선정 우선순위)
-이 뉴스레터의 독자는 **금융권 취업을 준비하며 면접을 대비하는 사람**입니다.
-"오늘 가장 많이 보도된 것"이 아니라 "이 독자에게 가장 값진 것"을 기준으로 아래 순서로 고르세요.
-
-1순위. 한국 은행·금융지주·금융당국의 **구조적 변화** — 규제 신설·개정, 감독 방향 전환,
-   수익구조·사업모델 변화, 대형 M&A·조직개편. 몇 달 뒤 면접장에서도 회자될 뉴스.
-2순위. 아래 '거시 트렌드 목록'과 **직접 연결되는** 뉴스 — 그 흐름의 새로운 진전을 보여주는 것.
-3순위. 한국은행·금융위·금감원의 결정과 그 파급 — 금리, 가계부채, 자본규제.
-4순위. 개별 금융사의 실적·전략 발표 중 **업계 전체에 시사점**이 있는 것.
-
-후순위로 미루거나 아예 빼세요:
-- 개별 종목의 주가 등락, 일일 시황, 환율 수치 그 자체 (정책적 함의가 있으면 예외)
-- 한국 금융권과 연결고리가 없는 해외 기업·산업 뉴스
-- 보도자료를 그대로 옮긴 홍보성 기사, 단순 행사 개최·시상 소식
-- 부동산 시황 (단, 가계대출·DSR 규제와 연결되면 다룰 것)
-
-애매하면 이렇게 자문하세요: **"면접관이 이걸 물어볼까? 이 뉴스를 알면 답이 달라지나?"**
-
-{feed_block}
-
-## 2단계: 중복 방지 규칙 (중요)
-아래는 최근 {HISTORY_DAYS}일간 이미 다룬 주제입니다. 동일한 주제는 다시 다루지 마세요.
-{topics_block}
-
-단, 지속적인 팔로업이 필요한 중요 주제(예: 진행 중인 입법, 금리 사이클)는 [팔로업] 태그를 달아 "새로운 진전이 있을 때만" 포함할 수 있습니다.
-과거 맥락(인과관계)이 이해에 필요한 기사는 위 자료에 있는 배경만 사용해 [배경·과거] 태그로 표시하고, 최신 뉴스에는 [최신] 태그를 다세요.
-오늘 또는 어제 발행된 기사만 최신 뉴스로 다루고, 과거 내용은 배경으로만 표시하세요. 기사마다 발행일과 원문 URL을 표시하세요.
-
-## 3단계: 뉴스레터 작성
-각 기사마다 핵심 수치와 배경, 의미(So What)를 담아 알차게 쓰세요.
-RSS 요약으로 확인 가능한 사실만 쓰고 부족한 내용은 추측하지 마세요.
-
-### 서식 — 아래 틀을 그대로 따르세요
-독자는 매일 아침 같은 모양의 브리핑을 받아야 합니다. 줄 순서, 기호, 빈 줄까지 아래와 똑같이 맞추세요.
-아래 내용은 서식을 보여주는 예시일 뿐이니, N 같은 자리표시는 실제 수치로 채우고 기사도 오늘 것으로 바꾸세요.
-
-📬 금융 데일리 브리핑 — {today}
-
-오늘의 요약
-금융위가 가계대출 관리방안을 예고했고, 시중은행은 한도 축소로 선제 대응하고 있다.
-하반기 규제 강도가 상반기보다 높아지는 흐름이다.
-
-━━━━━━━━━━━━━━━━━━
-1️⃣ 주요 시중은행 동향
-
-▪️ KB금융, 주택담보대출 한도 축소 [가계부채 관리 강화]
-   9월부터 주담대 한도를 연소득의 N배로 조정한다. 상반기 가계대출 잔액이 N조원 늘어
-   당국 권고치를 넘어선 데 따른 조치다.
-   💡 의미: 당국 압박이 직접 규제가 아니라 은행 자율 축소 형태로 옮겨가는 신호다.
-
-▪️ (같은 구조로 1~2건 더)
-
-━━━━━━━━━━━━━━━━━━
-2️⃣ 금융 정책·규제
-
-▪️ (1️⃣과 완전히 같은 구조로 2~3건)
-
-(여기에 3️⃣ 채용 섹션이 자동으로 들어갑니다 — 직접 쓰지 말고 2️⃣ 다음에 바로 4️⃣를 쓰세요)
-
-━━━━━━━━━━━━━━━━━━
-4️⃣ 오늘의 면접포인트
-
-❓ 예상 질문: 가계부채 관리 강화가 은행 수익성에 미치는 영향은?
-🗂 답변 프레임:
-   ① 현상 — 무엇이 어떻게 바뀌었는지 수치로
-   ② 영향 — 이자이익과 건전성에 각각 어느 방향으로 작용하는지
-   ③ 대응 — 은행들이 실제로 택하고 있는 전략
-🔁 꼬리질문: 그렇다면 비이자이익 확대는 현실적으로 가능한가?
-
-### 서식 규칙 (반드시 지킬 것)
-- 첫 줄은 반드시 `📬 금융 데일리 브리핑 — {today}` 입니다. 그 앞에 아무것도 쓰지 마세요.
-- 인사말·맺음말을 쓰지 마세요. "안녕하세요", "오늘도 좋은 하루 되세요", "도움이 되셨길" 전부 금지입니다.
-  제목 바로 다음 줄은 언제나 `오늘의 요약`입니다.
-- '오늘의 요약'은 2~3문장. 오늘 브리핑을 관통하는 흐름을 쓰고, 기사 제목을 나열하지 마세요.
-- 기사 1건은 세 부분 고정입니다: `▪️ 제목 [트렌드명]` → 사실 2~3문장(3칸 들여쓰기) → `💡 의미:` 1~2문장.
-  순서를 바꾸거나 일부를 빼지 마세요.
-- 섹션당 기사 수: 1️⃣ {article_count}건, 2️⃣ {article_count}건, 4️⃣ 1건.
-- **3️⃣ 섹션은 쓰지 마세요.** 프로그램이 별도로 수집한 공고를 넣습니다.
-  2️⃣를 마치면 바로 4️⃣로 넘어가세요.
-- 섹션 사이에는 `━━━━━━━━━━━━━━━━━━` 구분선을 넣고, 4️⃣ 뒤에는 넣지 마세요.
-- **쓸 수 있는 이모지는 이것뿐입니다: 📬 1️⃣ 2️⃣ 3️⃣ 4️⃣ ▪️ 💡 ❓ 🗂 🔁**
-  🔹 📌 ✅ 🏦 📊 📈 같은 다른 이모지는 하나도 쓰지 마세요.
-- 마크다운 특수문자(*, _, #, [ ] 등)는 쓰지 말고 일반 텍스트로 작성하세요. ([트렌드명] 태그는 예외)
-- 맨 끝에 웹사이트 주소나 칼럼 목록을 쓰지 마세요 — 둘 다 발송할 때 자동으로 붙습니다.
-- 도구를 쓰는 동안 "리서치하겠습니다", "추가로 검색하겠습니다" 같은 진행 상황 설명을 쓰지 마세요.
-  조용히 하고, 완성된 뉴스레터만 출력하세요. (독자가 그 과정을 그대로 받아보게 됩니다)
-- 기사 제목 끝의 [트렌드명]은 아래 4단계의 거시 트렌드 목록에서 고르고, 4단계에서 분류할 trend 값과
-  반드시 일치시키세요. 어느 트렌드에도 해당하지 않는 기사(3️⃣ 채용 공고 등)에는 태그를 붙이지 마세요.
-- 뉴스레터를 마친 뒤, 그 아래에 오늘 다룬 주제들을 아래 형식으로 정리하세요 (발송 전 자동 제거됨):
-<topics>
-주제1
-주제2
-...
-</topics>
-
-## 4단계: 기사 분류 (웹사이트 아카이브용 — 발송 전 자동 제거됨)
-<topics> 블록 다음 줄에, 1️⃣과 2️⃣에서 실제로 다룬 RSS 기사만 아래 JSON 형식으로 정리하세요.
-각 기사의 trend 값은 아래 거시 트렌드 목록 중 가장 잘 맞는 것의 제목을 "그대로" 쓰고,
-어디에도 맞지 않으면 "기타"라고 쓰세요. 채용 공고와 칼럼은 기사 목록에서 제외하세요.
-
-거시 트렌드 목록:
-{trends_block}
-
-<articles>
-[
-  {{"title": "기사 제목", "url": "https://...", "press": "언론사 도메인(예: yna.co.kr)", "trend": "트렌드 제목 또는 기타"}}
-]
-</articles>
-
-## 5단계: 읽어볼 만한 칼럼 고르기 (뉴스레터 맨 끝에 링크로만 붙습니다)
-아래는 오늘 수집한 오피니언·칼럼입니다. 이 중 **금융권 취업 준비생이 읽으면 시야가 넓어질 글**을
-**최대 {MAX_COLUMNS}편** 고르세요. 마땅한 게 없으면 억지로 고르지 말고 빈 배열을 쓰세요.
-
-- 오늘 브리핑에서 다룬 주제와 **연결되는 글**을 우선하세요.
-- 정치 논쟁, 특정 정당·인물 비판, 문화·생활·여행 칼럼은 고르지 마세요.
-- 사실 전달에 그치는 일반 기사는 칼럼이 아니므로 제외하세요.
-- **요약이나 설명을 쓰지 마세요.** 제목과 링크만 자동으로 붙습니다.
-- url은 아래 목록에 있는 것을 **글자 그대로** 쓰세요. 목록에 없는 링크는 버려집니다.
-
-{opinion_block}
-
-<columns>
-["https://...", "https://..."]
-</columns>"""
+def detail_text(brief, job_section):
+    """상세 해설의 기존 발송 검사를 유지한다. 짧은 알림은 검사를 통과한 뒤에만 만든다."""
+    lines = [f"{NEWSLETTER_START} — {brief['date']}", SUMMARY_MARKER, brief["summary"],
+             brief["question"], brief["background"], brief["analysis"], brief["watch"]]
+    for section, header in (("은행", "1️⃣ 주요 시중은행 동향"), ("정책", "2️⃣ 금융 정책·규제")):
+        lines.append(header)
+        for item in brief["items"]:
+            if item["section"] == section:
+                lines += [BULLET + " " + item["fact"], item["before"], SOWHAT + " " + item["meaning"]]
+    lines += [job_section, "4️⃣ 오늘의 면접포인트", brief["reflection"], brief["answer"]]
+    return "\n".join(lines)
 
 
 def generate_newsletter(client, prompt):
@@ -342,6 +93,7 @@ def generate_newsletter(client, prompt):
         model=MODEL, prompt=prompt,
         config=types.GenerateContentConfig(
             max_output_tokens=MAX_TOKENS, thinking_config=thinking,
+            response_mime_type="application/json", response_json_schema=briefing.SCHEMA,
         ),
     )
 
@@ -349,15 +101,15 @@ def generate_newsletter(client, prompt):
 def generate_briefing(client, prompt_args, *, dry_run):
     """중단된 본문은 폐기한다. 운영 중 한도·도구 오류에만 분량을 줄여 한 번 다시 쓴다."""
     try:
-        raw, _ = generate_newsletter(client, build_prompt(*prompt_args))
+        raw, _ = generate_newsletter(client, briefing.prompt(*prompt_args))
     except GenerationStopped as exc:
         if dry_run or exc.block != "-" or exc.finish not in {
             "MAX_TOKENS", "TOO_MANY_TOOL_CALLS", "MALFORMED_FUNCTION_CALL", "UNEXPECTED_TOOL_CALL"
         }:
             raise
         print(f"   {exc.finish} — 기사 수를 줄여 한 번만 재작성합니다.")
-        raw, _ = generate_newsletter(client, build_prompt(*prompt_args, compact=True))
-    return extract_blocks(raw)
+        raw, _ = generate_newsletter(client, briefing.prompt(*prompt_args, compact=True))
+    return raw
 
 
 def validate_newsletter(body: str, topics: list[str]) -> None:
@@ -369,14 +121,13 @@ def validate_newsletter(body: str, topics: list[str]) -> None:
 
     warnings — 표준 서식과 어긋났지만 읽는 데는 지장이 없는 것. 로그만 남기고 발송합니다.
         이모지 하나 때문에 그날 브리핑을 통째로 못 받는 손해가 더 크다고 보았습니다.
-        Actions 로그에 며칠에 한 번, 어느 부분이 어긋나는지 쌓이므로,
-        경고가 잦아지면 서식을 파이썬이 직접 조립하는 방식으로 옮기면 됩니다.
+        Python이 조립한 상세 본문의 서식 경고를 로그에 남깁니다.
     """
     problems = []
     if len(body) < MIN_BODY_LENGTH:
         problems.append(f"본문이 너무 짧습니다 ({len(body)}자 < {MIN_BODY_LENGTH}자)")
     if not topics:
-        problems.append("<topics> 블록이 없습니다 (모델이 끝까지 작성하지 못함)")
+        problems.append("핵심 주제 목록이 비었습니다")
     found = [s for s in REQUIRED_SECTIONS if s in body]
     if len(found) < 2:
         problems.append(f"본문에 섹션 번호가 {len(found)}개뿐입니다 (최소 2개 필요)")
@@ -415,9 +166,7 @@ def check_format(body: str) -> list[str]:
     news = body[start:end] if 0 <= start < end else body
     bullets = news.count(BULLET)
     sowhats = news.count(SOWHAT)
-    if bullets == 0:
-        warnings.append(f"기사 줄({BULLET})이 하나도 없습니다")
-    elif sowhats < bullets:
+    if sowhats < bullets:
         warnings.append(f"'{SOWHAT} 의미' 줄이 부족합니다 (기사 {bullets}건 / 의미 {sowhats}건)")
 
     stray = sorted(set(EMOJI_PATTERN.findall(body)) - ALLOWED_EMOJI)
@@ -434,117 +183,20 @@ def check_format(body: str) -> list[str]:
     return warnings
 
 
-def _json_block(newsletter: str, tag: str) -> tuple[list, re.Match | None]:
-    """<tag>…</tag> 안의 JSON 배열을 읽는다. 깨져 있으면 빈 목록으로 넘어간다."""
-    match = re.search(rf"<{tag}>(.*?)</{tag}>", newsletter, re.DOTALL)
-    if not match:
-        return [], None
-    try:
-        parsed = json.loads(match.group(1).strip())
-    except json.JSONDecodeError:
-        print(f"⚠️  <{tag}> 블록 파싱 실패 — 오늘은 이 부분을 건너뜁니다")
-        return [], match
-    return (parsed if isinstance(parsed, list) else []), match
-
-
-def extract_blocks(newsletter: str) -> tuple[str, list[str], list[dict], list]:
-    """모델 응답을 (발송용 본문, 주제, 기사, 칼럼 URL)로 나눈다.
-
-    <topics>·<articles>·<jobs>·<columns>는 발송하지 않는 부속 데이터라 본문에서 잘라낸다.
-    """
-    raw_articles, articles_match = _json_block(newsletter, "articles")
-    jobs_match = re.search(r"<jobs>", newsletter)  # 이전 형식의 모델 공고도 폐기
-    column_urls, columns_match = _json_block(newsletter, "columns")
-
-    topics: list[str] = []
-    topics_match = re.search(r"<topics>(.*?)</topics>", newsletter, re.DOTALL)
-    if topics_match:
-        topics = [
-            t.strip() for t in topics_match.group(1).strip().splitlines() if t.strip()
-        ]
-
-    # 본문 = 첫 번째 블록이 시작되기 전까지
-    cuts = [
-        m.start()
-        for m in (topics_match, articles_match, jobs_match, columns_match)
-        if m
-    ]
-    body = newsletter[: min(cuts)] if cuts else newsletter
-    return (
-        strip_preamble(body.strip()),
-        topics,
-        [a for a in raw_articles if isinstance(a, dict)],
-        column_urls,
-    )
-
-
-def strip_preamble(body: str) -> str:
-    """뉴스레터 제목 앞에 붙은 모델의 진행 상황 멘트를 제거한다.
-
-    모델은 검색하는 동안 "리서치하겠습니다", "추가로 검색하겠습니다" 같은 텍스트를
-    별도 블록으로 내보내는데, 텍스트 블록을 전부 이어붙이면 그 혼잣말이 발송 메시지
-    맨 앞에 붙는다(2026-08-17 발견). 제목 마커부터 잘라내 본문만 남긴다.
-    제목을 못 찾으면 원본을 그대로 두고, 이상하면 validate_newsletter가 걸러낸다.
-    """
-    idx = body.find(NEWSLETTER_START)
-    if idx <= 0:
-        return body
-    print(f"   앞부분 진행 멘트 {idx}자 제거")
-    return body[idx:].strip()
-
-
-# ────────────────────────── 트렌드별 기사 축적 ──────────────────────────
-def load_trend_titles() -> list[str]:
-    """data/trends.json에서 트렌드 제목 목록을 읽는다 (분류 기준으로 사용)."""
-    try:
-        data = json.loads(TRENDS_FILE.read_text(encoding="utf-8"))
-        return [t["title"] for t in data["trends"]]
-    except (OSError, json.JSONDecodeError, KeyError):
-        return []
-
-
-def merge_articles_into_trends(articles: list[dict]) -> None:
-    """분류된 기사를 data/trends.json의 각 트렌드에 추가 (URL 중복 제거, 개수 제한)."""
-    if not articles:
-        return
-    try:
-        data = json.loads(TRENDS_FILE.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        print("⚠️  data/trends.json을 읽을 수 없어 기사 축적을 건너뜁니다")
-        return
-
-    today = datetime.now(KST).strftime("%Y-%m-%d")
-    trends_by_title = {t["title"]: t for t in data["trends"]}
-    data.setdefault("unclassified", [])
-    added = 0
-
-    for article in articles:
-        title = str(article.get("title", "")).strip()
-        url = str(article.get("url", "")).strip()
-        if not title or not url.startswith("http"):
-            continue
-        entry = {
-            "title": title,
-            "press": str(article.get("press", "")).strip() or "언론사",
-            "url": url,
-            "date": today,
-        }
-        trend = trends_by_title.get(str(article.get("trend", "")).strip())
-        bucket = trend["articles"] if trend else data["unclassified"]
-        if any(a.get("url") == url for a in bucket):
-            continue  # 이미 축적된 기사
-        bucket.insert(0, entry)
-        added += 1
-
-    for trend in data["trends"]:
-        trend["articles"] = trend["articles"][:MAX_ARTICLES_PER_TREND]
-    data["unclassified"] = data["unclassified"][:MAX_UNCLASSIFIED]
-    data["lastUpdated"] = datetime.now(KST).strftime("%Y.%m.%d")
-
-    TRENDS_FILE.write_text(
-        json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
-    print(f"   기사 {added}건을 트렌드 아카이브에 추가")
+def merge_articles_into_trends(data, brief):
+    buckets = {t["id"]: t["articles"] for t in data["trends"]}
+    for item in brief["items"]:
+        bucket = buckets.get(item["trendId"], data["unclassified"])
+        seen = {rss_feeds.dedupe_key(a["url"]) for a in bucket}
+        for article in item["sources"]:
+            key = rss_feeds.dedupe_key(article["url"])
+            if key not in seen:
+                bucket.insert(0, dict(article, date=brief["date"]))
+                seen.add(key)
+    for bucket in buckets.values():
+        del bucket[MAX_ARTICLES_PER_TREND:]
+    del data["unclassified"][MAX_UNCLASSIFIED:]
+    data["lastUpdated"] = brief["date"].replace("-", ".")
 
 
 # ────────────────────────── 텔레그램 발송 ──────────────────────────
@@ -590,6 +242,12 @@ def send_to_telegram(bot_token: str, chat_id: str, text: str) -> None:
             raise RuntimeError(
                 f"텔레그램 발송 실패 (메시지 {i}): HTTP {resp.status_code}"
             )
+        try:
+            accepted = resp.json().get("ok") is True
+        except (ValueError, AttributeError):
+            accepted = False
+        if not accepted:
+            raise RuntimeError("텔레그램 전송 확인 불가. 재전송 전에 수신 여부를 확인하세요.")
         print(f"텔레그램 발송 완료 ({i}번째 메시지, {len(chunk)}자)")
 
 
@@ -606,95 +264,71 @@ def main(*, dry_run: bool = False) -> None:
     if missing:
         sys.exit(f"환경변수가 설정되지 않았습니다: {', '.join(missing)}")
 
-    client = genai.Client(api_key=api_key)
+    now = datetime.now(KST)
+    today = now.date()
+    history, columns, trends, archive, previous = storage.load_records(DATA_DIR)
+    jobs, _ = jobs_registry.prune(jobs_registry.load(DATA_DIR / "jobs.json"), today)
+    if not dry_run and previous.get("date") == today.isoformat():
+        raise RuntimeError("오늘 브리핑이 이미 저장돼 재발송을 중단합니다.")
 
-    today = datetime.now(KST).date()
+    # 뉴스 수집이나 모델 생성이 실패해도 공고 조회 자체를 건너뛰지 않는다.
+    try:
+        found, missing_jobs = job_sources.collect(today, known_urls={j.get("url") for j in jobs})
+    except Exception as exc:
+        print(f"채용 수집 실패 ({type(exc).__name__})")
+        found, missing_jobs = [], ["채용 수집 전체"]
+    jobs, added, warnings = jobs_registry.merge(jobs, found, today)
+    if warnings:
+        missing_jobs = [*missing_jobs, "일부 접수 기간"]
+    print(f"공고 {len(jobs)}건, 신규 {len(added)}건, 조회 미완료 {len(missing_jobs)}개")
+    highlights = jobs_registry.highlights(jobs, added, today, missing_jobs)
 
-    print("1) 과거 주제·트렌드·채용 대장 로드 중...")
-    recent_topics = load_recent_topics()
-    trend_titles = load_trend_titles()
-    open_jobs, closed = jobs_registry.prune(jobs_registry.load(), today)
-    print(f"   최근 {HISTORY_DAYS}일 주제 {len(recent_topics)}건, 트렌드 {len(trend_titles)}개")
-    print(f"   마감 전 채용·활동 공고 {len(open_jobs)}건" + (f", 마감 처리 {len(closed)}건" if closed else ""))
-    for name in closed:
-        print(f"   - 마감: {name}")
-
-    print("2) RSS 피드에서 뉴스 수집 중... (API 비용 없음)")
-    rss_articles, failures = rss_feeds.fetch_all()
-    for f in failures:
-        print(f"   ⚠️  피드 실패: {f}")
-    print(f"   총 {len(rss_articles)}건 수집 (프롬프트에 상위 {MAX_RSS_IN_PROMPT}건 사용)")
-
+    dates = [datetime.fromisoformat(h["date"]) for h in history]
+    dates = [d if d.tzinfo else d.replace(tzinfo=KST) for d in dates]
+    recent = [topic for d, h in zip(dates, history)
+              if d >= now - timedelta(days=HISTORY_DAYS) for topic in h["topics"]]
+    window = rss_feeds.lookback_hours(max(dates, default=None), now)
+    articles, failures = rss_feeds.fetch_all(window)
+    for problem in failures:
+        print(f"미확인 RSS · {problem}")
+    print(f"RSS {window}시간 · {len(articles)}건 · 미확인 피드 {len(failures)}개")
+    if len(articles) < MIN_RSS_ARTICLES:
+        raise RuntimeError(f"RSS 수집 부족 (최소 {MIN_RSS_ARTICLES}건). 발송하지 않습니다.")
+    articles = articles[:MAX_RSS_IN_PROMPT]
     opinions, op_failures = rss_feeds.fetch_opinions()
-    for f in op_failures:
-        print(f"   ⚠️  칼럼 피드 실패: {f}")
-    recent_columns = load_recent_columns()
-    already = {rss_feeds.dedupe_key(u) for u in recent_columns}
-    opinions = [o for o in opinions if rss_feeds.dedupe_key(o["url"]) not in already]
-    print(f"   칼럼 후보 {len(opinions)}건 (최근 소개한 {len(recent_columns)}건 제외)")
+    already = {rss_feeds.dedupe_key(url) for url in columns}
+    opinions = [c for c in opinions if rss_feeds.dedupe_key(c["url"]) not in already][:MAX_OPINIONS_IN_PROMPT]
+    print(f"칼럼 후보 {len(opinions)}건 · 미확인 피드 {len(op_failures)}개")
 
-    if len(rss_articles) < MIN_RSS_ARTICLES:
-        # 피드가 대부분 죽었는데 그대로 진행하면 모델이 기억으로 지어낸다.
-        # 비싼 검색으로 조용히 대체하지 않고 실패시켜 원인을 보게 한다.
-        raise RuntimeError(
-            f"RSS 수집이 {len(rss_articles)}건뿐입니다 (최소 {MIN_RSS_ARTICLES}건 필요). "
-            "피드 주소가 바뀌었을 수 있습니다 — scripts/rss_feeds.py를 단독 실행해 확인하세요.\n"
-            + "\n".join(f"  - {f}" for f in failures)
-        )
-
-    print("3) 뉴스레터 생성 중... (RSS 기사 기반)")
-    prompt_args = (
-        recent_topics, trend_titles, rss_articles[:MAX_RSS_IN_PROMPT],
-        opinions[:MAX_OPINIONS_IN_PROMPT],
-    )
-    body, topics, articles, column_urls = generate_briefing(
-        client, prompt_args, dry_run=dry_run
-    )
-    print(f"   생성 완료: 본문 {len(body)}자, 주제 {len(topics)}건, 기사 {len(articles)}건")
-
-    print("4) 채용 3️⃣ 섹션 조립 중... (D-day는 마감일에서 직접 계산)")
-    found_jobs, failed_sources = job_sources.collect(today, known_urls={j.get("url") for j in open_jobs})
-    open_jobs, added, warnings = jobs_registry.merge(open_jobs, found_jobs, today)
-    for warning in warnings:
-        print(f"   ⚠️  {warning}")
-    print(f"   새 공고 {len(added)}건 추가, 접수 예정 포함 총 {len(open_jobs)}건")
-    body, notes = jobs_registry.insert_section(
-        body, jobs_registry.render_section(open_jobs, added, today, failed_sources=failed_sources)
-    )
-    for note in notes:
-        print(f"   ⚠️  {note}")
-
-    chosen_columns, column_warnings = pick_columns(opinions, column_urls)
-    for warning in column_warnings:
-        print(f"   ⚠️  {warning}")
-    if chosen_columns:
-        # 브리핑 룸 링크(SITE_FOOTER) 바로 위에 붙는다
-        body = f"{body}\n\n{'━' * 18}\n{render_columns(chosen_columns)}"
-        for c in chosen_columns:
-            print(f"   📖 칼럼: {c['title'][:45]} ({c['press']})")
-    else:
-        print("   📖 오늘은 소개할 칼럼 없음")
-
-    print("5) 발송 전 점검 중...")
+    tracked = briefing.context(trends, archive["events"])
+    followup = {k: previous[k] for k in ("question", "watch") if k in previous}
+    raw = generate_briefing(genai.Client(api_key=api_key), (recent, tracked, articles, opinions, followup),
+                            dry_run=dry_run)
+    brief, topics = briefing.prepare(raw, articles, opinions, trends, archive, today, failures, missing_jobs)
+    # 긴 공고 목록이 불완전한 뉴스 해설을 가리는 것을 방지한다.
+    body = detail_text(brief, "3️⃣ 채용·취준활동")
     validate_newsletter(body, topics)
-    print("   점검 통과")
+    text = briefing.telegram(brief, highlights) + SITE_FOOTER
+    if not text.strip() or len(text) > TELEGRAM_MSG_LIMIT:
+        raise RuntimeError("짧은 브리핑 분량 오류")
+    merge_articles_into_trends(trends, brief)
+    print(f"검사 통과 · 해설 {len(body)}자 · 텔레그램 {len(text)}자 · 사건 {len(brief['items'])}건")
     if dry_run:
         print("진단 완료 — 텔레그램 발송과 데이터 저장을 건너뜁니다.")
         return
 
-    print("6) 텔레그램 발송 중...")
-    send_to_telegram(bot_token, chat_id, body + SITE_FOOTER)
-
-    # 발송에 성공한 뒤에만 기록을 남긴다 (실패한 회차의 흔적이 남지 않도록)
-    save_topics(topics)  # 점검을 통과했으므로 topics는 비어 있지 않음
-    jobs_registry.save(open_jobs, today)
-    save_columns(recent_columns, chosen_columns)
-    print("7) 주제·채용·칼럼 기록 저장 완료 (data/ 아래 3개 파일)")
-
-    print("8) 기사를 트렌드별로 축적 중... (data/trends.json)")
-    merge_articles_into_trends(articles)
-
-    print("✅ 모든 작업 완료")
+    files = {
+        DATA_DIR / "history.json": (history + [{"date": now.isoformat(), "topics": topics}])[-60:],
+        DATA_DIR / "columns.json": ([c["url"] for c in brief["columns"]] + columns)[:COLUMN_MEMORY],
+        DATA_DIR / "trends.json": trends,
+        DATA_DIR / "jobs.json": {"lastUpdated": today.strftime("%Y.%m.%d"),
+                                  "failedSources": missing_jobs, "jobs": jobs},
+        DATA_DIR / "events.json": archive,
+        DATA_DIR / "briefing.json": brief,
+    }
+    send_to_telegram(bot_token, chat_id, text)
+    storage.publish(files)
+    print("브리핑과 근거 저장 완료")
 
 
 if __name__ == "__main__":

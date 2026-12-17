@@ -16,6 +16,7 @@
 """
 
 import json
+import storage
 import os
 import sys
 from datetime import datetime, timedelta, timezone
@@ -130,9 +131,7 @@ article_urls(근거가 된 미분류 기사 URL — {MIN_ARTICLES_PER_TREND}건 
 
 def save(data: dict) -> None:
     data["lastUpdated"] = datetime.now(KST).strftime("%Y.%m.%d")
-    TRENDS_FILE.write_text(
-        json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    storage.publish({TRENDS_FILE: data})
 
 
 def notify_telegram(text: str) -> None:

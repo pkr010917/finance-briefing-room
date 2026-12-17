@@ -25,7 +25,7 @@ from urllib.parse import parse_qsl, urlencode, urlparse, urlsplit, urlunsplit
 KST = timezone(timedelta(hours=9))
 UA = "Mozilla/5.0 (compatible; finance-briefing-room/1.0)"
 TIMEOUT = 15
-MAX_AGE_HOURS = 36        # 이보다 오래된 기사는 버림 (주말·연휴 감안)
+MAX_AGE_HOURS = 36        # 평일 기본값
 MAX_PER_FEED = 40         # 피드 하나에서 가져올 최대 기사 수
 
 # 2026-08-17 실측으로 살아있음을 확인한 피드만 등록.
@@ -142,12 +142,12 @@ def fetch_feed(feed: dict, max_age_hours: int = MAX_AGE_HOURS) -> list[dict]:
     for item in root.findall(".//item")[:MAX_PER_FEED * 2]:
         title = clean(item.findtext("title", ""))
         link = (item.findtext("link") or "").strip()
-        if not title or not link.startswith("http"):
+        if not title or not link.startswith(("https://", "http://")) or not urlsplit(link).hostname:
             continue
         if is_excluded(title):
             continue
         when = parse_when(item)
-        if when and when < cutoff:
+        if when is None or when < cutoff or when > datetime.now(KST):
             continue
         summary = clean(item.findtext("description", ""))[:200]
         if not feed.get("focused", False) and not is_finance(title, summary):
@@ -156,8 +156,8 @@ def fetch_feed(feed: dict, max_age_hours: int = MAX_AGE_HOURS) -> list[dict]:
             "title": title,
             "url": link,
             "press": press_of(link),
-            "date": (when or datetime.now(KST)).strftime("%Y-%m-%d"),
-            "time": (when or datetime.now(KST)).strftime("%H:%M"),
+            "date": when.strftime("%Y-%m-%d"),
+            "time": when.strftime("%H:%M"),
             "summary": summary,
             "source": feed["name"],
         })
@@ -166,7 +166,15 @@ def fetch_feed(feed: dict, max_age_hours: int = MAX_AGE_HOURS) -> list[dict]:
     return out
 
 
-def fetch_all() -> tuple[list[dict], list[str]]:
+def lookback_hours(last_success, now):
+    """휴일과 누락 회차를 고려하되 피드·모델 입력 상한은 유지한다."""
+    if not last_success:
+        return 84 if now.weekday() == 0 else MAX_AGE_HOURS
+    elapsed = (now - last_success).total_seconds() // 3600
+    return max(MAX_AGE_HOURS, min(96, int(elapsed) + 12))
+
+
+def fetch_all(max_age_hours=MAX_AGE_HOURS) -> tuple[list[dict], list[str]]:
     """모든 피드를 수집해 (기사 목록, 실패 메시지 목록)을 반환.
 
     실패를 조용히 삼키지 않는다 — 피드가 404로 죽으면 커버리지가 줄어든 걸
@@ -175,9 +183,11 @@ def fetch_all() -> tuple[list[dict], list[str]]:
     articles, failures, seen = [], [], set()
     for feed in FEEDS:
         try:
-            got = fetch_feed(feed)
-        except (urllib.error.URLError, urllib.error.HTTPError, ET.ParseError, OSError) as e:
-            failures.append(f"{feed['name']}: {type(e).__name__} {str(e)[:60]}")
+            got = fetch_feed(feed, max_age_hours)
+            if not got:
+                failures.append(f"{feed['name']}: 유효 기사 없음")
+        except (urllib.error.URLError, urllib.error.HTTPError, ET.ParseError, OSError, ValueError) as e:
+            failures.append(f"{feed['name']}: {type(e).__name__}")
             continue
         added = 0
         for a in got:
@@ -204,8 +214,8 @@ def fetch_opinions() -> tuple[list[dict], list[str]]:
     for feed in OPINION_FEEDS:
         try:
             got = fetch_feed(feed, max_age_hours=OPINION_MAX_AGE_HOURS)
-        except (urllib.error.URLError, urllib.error.HTTPError, ET.ParseError, OSError) as e:
-            failures.append(f"{feed['name']}: {type(e).__name__} {str(e)[:60]}")
+        except (urllib.error.URLError, urllib.error.HTTPError, ET.ParseError, OSError, ValueError) as e:
+            failures.append(f"{feed['name']}: {type(e).__name__}")
             continue
         added = 0
         for a in got:

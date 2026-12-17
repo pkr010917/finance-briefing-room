@@ -17,6 +17,10 @@ on:
         type: boolean
         default: true
 
+concurrency:
+  group: daily-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write # 갱신된 data/를 저장소에 커밋하기 위해 필요
 
@@ -44,6 +48,7 @@ jobs:
         run: python scripts/newsletter_bot.py --dry-run
 
       - name: Newsletter → Telegram + article archive
+        id: newsletter
         if: env.DRY_RUN != 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -53,7 +58,7 @@ jobs:
         run: python scripts/newsletter_bot.py
 
       - name: Discover new trends
-        if: ${{ !cancelled() && env.DRY_RUN != 'true' }} # 운영 시 뉴스레터가 실패해도 발굴은 시도
+        if: steps.newsletter.outcome == 'success'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
@@ -61,6 +66,15 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DISCOVER_MODEL: ${{ vars.DISCOVER_MODEL }}
         run: python scripts/discover_trends.py
+
+      - name: Commit and push
+        if: ${{ !cancelled() && steps.newsletter.outcome == 'success' }}
+        run: |
+          git config user.name "briefing-bot"
+          git config user.email "actions@github.com"
+          git add data/{history,columns,jobs,trends,briefing,events}.json
+          git diff --cached --quiet || git commit -m "🤖 자동 브리핑·뉴스레터 업데이트 $(TZ=Asia/Seoul date +'%Y-%m-%d')"
+          git push
 
       - name: Notify on failure
         if: ${{ failure() && env.DRY_RUN != 'true' }}
@@ -79,12 +93,3 @@ jobs:
               except requests.RequestException:
                   print("오류 알림 전송 실패")
           PY
-
-      - name: Commit and push
-        if: ${{ !cancelled() && env.DRY_RUN != 'true' }}
-        run: |
-          git config user.name "briefing-bot"
-          git config user.email "actions@github.com"
-          git add data/
-          git diff --cached --quiet || git commit -m "🤖 자동 브리핑·뉴스레터 업데이트 $(TZ=Asia/Seoul date +'%Y-%m-%d')"
-          git push

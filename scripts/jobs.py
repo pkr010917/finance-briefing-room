@@ -7,15 +7,15 @@
 D-day는 반드시 여기서 마감일로부터 계산한다. 모델이 직접 쓰게 하면 검색 결과 조각을 보고
 추측한 값이 그대로 발송되는데, 틀려도 아무도 알아채지 못한다.
 
-이 모듈은 3️⃣ 섹션 텍스트를 통째로 만들어 낸다(모델이 쓰지 않는다). 덕분에 정렬·묶음·
-D-day·서식이 매일 똑같이 나오고, 진행 중인 공고를 모델이 매번 다시 쓰지 않아도 된다.
+짧은 발송은 highlights가 만들고 상세 공고는 웹에서 같은 대장을 읽는다.
+render_section은 기존 긴 형식을 비교할 때만 사용한다.
 """
 
 # 타입 표기를 실행 시점에 해석하지 않게 한다 (GitHub Actions는 3.12지만
 # 맥에 기본 설치된 파이썬은 3.9라, 없으면 로컬에서 오프라인 검증을 못 돌린다)
 from __future__ import annotations
 
-import json
+import storage
 import re
 from datetime import date
 from pathlib import Path
@@ -28,7 +28,6 @@ GROUPS = ["은행", "금융공기업", "증권", "기타"]
 
 MAX_JOBS = 60          # 대장 보관 상한 (마감일이 가까운 것부터 유지)
 MAX_FUTURE_DAYS = 180  # 이보다 먼 마감일은 모델이 연도를 잘못 읽은 것으로 본다
-DIVIDER_RE = re.compile("━+")
 
 
 # ────────────────────────── 저장소 ──────────────────────────
@@ -64,24 +63,20 @@ def _parse_deadline(value) -> date | None:
         return None
 
 
-def load() -> list[dict]:
-    try:
-        data = json.loads(JOBS_FILE.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return []
-    return [j for j in data.get("jobs", []) if isinstance(j, dict)]
-
-
-def save(jobs: list[dict], today: date) -> None:
-    JOBS_FILE.write_text(
-        json.dumps(
-            {"lastUpdated": today.strftime("%Y.%m.%d"), "jobs": jobs},
-            ensure_ascii=False,
-            indent=2,
-        )
-        + "\n",
-        encoding="utf-8",
-    )
+def load(path=None) -> list[dict]:
+    data = storage.read(path or JOBS_FILE, dict)
+    rows = data.get("jobs")
+    if not isinstance(rows, list):
+        raise RuntimeError("jobs.json 공고 목록 오류")
+    for item in rows:
+        if (not isinstance(item, dict) or not storage.strings([item.get("company"), item.get("title")])
+                or not storage.valid_day(item.get("deadline"))
+                or (item.get("start") is not None and not storage.valid_day(item["start"]))):
+            raise RuntimeError("jobs.json 공고 형식 오류")
+        # 구형 잡알리오 레코드는 시작일 대신 게시일을 담고 있었다.
+        if item.get("source") == "잡알리오" and item.get("start") and not item.get("verifiedOn"):
+            item["posted"], item["start"] = item["start"], None
+    return rows
 
 
 # ────────────────────────── 대장 갱신 ──────────────────────────
@@ -139,8 +134,8 @@ def merge(
             )
             continue
 
-        start = _parse_deadline(item.get("start", today))
-        if start is None or start > deadline:
+        start = _parse_deadline(item.get("start"))
+        if item.get("start") and (start is None or start > deadline):
             warnings.append("접수 시작일 이상으로 건너뜀")
             continue
         key = _key(company, title)
@@ -149,7 +144,8 @@ def merge(
         source = item.get("source", "")
         record = dict(
             company=company, title=title, group=group if group in GROUPS else "기타",
-            start=start.isoformat(), deadline=deadline.isoformat(),
+            start=start.isoformat() if start else None, deadline=deadline.isoformat(),
+            posted=item.get("posted"), verifiedOn=today.isoformat() if start else None,
             url=url if url.startswith("https://") else "", source=source,
             note=str(item.get("note", "")).strip(), activity=bool(item.get("activity")),
             local=bool(item.get("local")), found=today.isoformat(),
@@ -203,10 +199,12 @@ def _label(job):
 def render_section(jobs: list[dict], added: set[str], today: date, *, failed_sources=()) -> str:
     """3️⃣ 섹션 전체를 만든다. 표준 서식과 어긋날 여지가 없도록 여기서 조립한다."""
     lines = ["3️⃣ 금융권 채용·취준활동", ""]
-    upcoming, fresh, ongoing = [], [], []
+    upcoming, fresh, ongoing, uncertain = [], [], [], []
     for j in jobs:
         start = _parse_deadline(j.get("start"))
-        if start and start > today:
+        if not start or j.get("verifiedOn") != today.isoformat():
+            uncertain.append(j)
+        elif start > today:
             upcoming.append(j)
         elif _key(j["company"], j["title"]) in added or start == today:
             fresh.append(j)
@@ -235,6 +233,10 @@ def render_section(jobs: list[dict], added: set[str], today: date, *, failed_sou
             lines.append("조회가 완료되지 않아 신규 공고 유무를 확정할 수 없습니다.")
         else:
             lines.append("조회한 게시판에서 새로 확인한 공고는 없습니다.")
+    if uncertain:
+        lines += ["", "접수 기간 재확인 필요 · 원문 확인"]
+        for j in uncertain:
+            show(j, f"{dday(j['deadline'], today)} ({_short(j['deadline'])} 마감 예정)")
     if upcoming:
         lines += ["", "접수 예정"]
         for j in sorted(upcoming, key=lambda j: j["start"]):
@@ -254,39 +256,18 @@ def render_section(jobs: list[dict], added: set[str], today: date, *, failed_sou
     return "\n".join(lines)
 
 
-def _divider_before(body: str, idx: int, after: int = 0) -> int:
-    """idx 앞에 있는 마지막 구분선의 시작 위치. 없으면 idx 자체."""
-    found = list(DIVIDER_RE.finditer(body, after, idx))
-    return found[-1].start() if found else idx
-
-
-def _drop_model_section(body: str) -> str:
-    """모델이 지시를 어기고 직접 쓴 3️⃣ 섹션을 통째로 들어낸다."""
-    start = _divider_before(body, body.find("3️⃣"))
-    idx4 = body.find("4️⃣", start)
-    end = _divider_before(body, idx4, start + 1) if idx4 > 0 else len(body)
-    return body[:start] + body[end:]
-
-
-def insert_section(body: str, section: str) -> tuple[str, list[str]]:
-    """뉴스레터 본문의 4️⃣ 바로 앞에 3️⃣ 섹션을 끼워 넣는다.
-
-    모델은 3️⃣을 쓰지 않기로 되어 있다(프롬프트에서 금지). 그래도 쓴 경우에는
-    들어내고 대장으로 만든 것으로 바꾼다 — D-day가 정확한 쪽을 남겨야 하기 때문이다.
-    4️⃣ 앞의 구분선 자리에 넣어야 구분선이 겹치거나 모자라지 않는다.
-    """
-    warnings: list[str] = []
-    if "3️⃣" in body:
-        body = _drop_model_section(body)
-        warnings.append(
-            "모델이 3️⃣ 섹션을 직접 썼습니다 — 대장으로 만든 것으로 교체했습니다"
-        )
-
-    divider = "━" * 18
-    idx = body.find("4️⃣")
-    if idx < 0:
-        warnings.append("본문에 4️⃣가 없어 3️⃣ 섹션을 맨 뒤에 붙였습니다")
-        return f"{body.rstrip()}\n\n{divider}\n{section}", warnings
-
-    cut = _divider_before(body, idx)
-    return f"{body[:cut]}{divider}\n{section}\n\n{body[cut:]}", warnings
+def highlights(jobs, added, today, failures):
+    """짧은 발송에는 이번 조회로 접수 기간을 확인한 공고만 포함한다."""
+    day = today.isoformat()
+    eligible = [j for j in jobs if j.get("verifiedOn") == day and j.get("start")
+                and j["start"] <= day <= j["deadline"] and j.get("url")]
+    def order(j):
+        fresh = _key(j["company"], j["title"]) in added or j["start"] == day
+        return (j["deadline"] != day, not fresh, j["deadline"], not j.get("local"))
+    lines = []
+    for j in sorted(eligible, key=order)[:3]:
+        kind = "활동" if j.get("activity") else "채용"
+        lines.append(f"{kind} · {dday(j['deadline'], today)}  {_label(j)[:55]}")
+    if failures:
+        lines.append("확인하지 못한 항목 · " + ", ".join(failures)[:80])
+    return lines

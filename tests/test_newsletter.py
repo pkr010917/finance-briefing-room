@@ -1,5 +1,6 @@
 """실제 API 호출, 발송, 파일 쓰기 없이 SDK 응답과 발송 경계를 검증한다."""
 import io
+import json
 import os
 import sys
 import unittest
@@ -27,6 +28,16 @@ def response(reason="STOP", text="본문", *, sources=False):
             tool_use_prompt_token_count=0, total_token_count=153,
         ),
     )
+
+
+def draft(**overrides):
+    record = dict(question="금융 흐름을 이해하려면 무엇을 볼까?", summary="변화의 배경을 살펴봅니다.",
+                  background="정책 발표와 실제 집행의 차이를 확인합니다. " * 6,
+                  analysis="은행의 대응은 여건에 따라 달라질 수 있습니다. " * 6,
+                  watch="다음 통계를 확인합니다.", reflection="은행은 어떻게 대응할까요?",
+                  answer="사건과 해석을 나눠 설명합니다. " * 9,
+                  topics=["기준금리"], items=[], columns=[], readingRefs=[1])
+    return json.dumps({**record, **overrides}, ensure_ascii=False)
 
 
 class NewsletterTests(unittest.TestCase):
@@ -66,11 +77,12 @@ class NewsletterTests(unittest.TestCase):
         self.generate.assert_called_once()
 
     def test_model_jobs_are_ignored_even_with_search_metadata(self):
-        text = '본문<jobs>[{"company":"은행"}]</jobs>'
+        self.setup_pipeline(live=True)
         for has_sources in (False, True):
-            self.generate.return_value = response(text=text, sources=has_sources)
-            result = bot.generate_briefing(self.client, self.args, dry_run=False)
-            self.assertEqual(result, ("본문", [], [], []))
+            self.generate.return_value = response(text=draft(jobs=[{"company": "허위채용"}]), sources=has_sources)
+            bot.main()
+            self.assertNotIn("허위채용", self.send.call_args.args[2])
+            self.assertNotIn("허위채용", str(self.write.call_args))
             self.assertNotIn("<jobs>", self.generate.call_args.kwargs["contents"])
 
     def test_only_recoverable_failures_get_one_search_free_retry(self):
@@ -79,17 +91,16 @@ class NewsletterTests(unittest.TestCase):
                 self.generate.reset_mock()
                 self.generate.side_effect = [
                     response(reason, "중단된 본문"),
-                    response(text='완성된 본문<jobs>[{"company":"은행"}]</jobs>', sources=True),
+                    response(text=draft(), sources=True),
                 ]
                 result = bot.generate_briefing(self.client, self.args, dry_run=False)
-                self.assertEqual(result[0], "완성된 본문")
-                self.assertEqual(result[3], [])
+                self.assertEqual(result, draft())
                 first, second = self.generate.call_args_list
                 self.assertIsNone(first.kwargs["config"].tools)
                 self.assertEqual(first.kwargs["config"].thinking_config.thinking_level, "LOW")
                 self.assertIsNone(second.kwargs["config"].tools)
                 self.assertNotIn("Google 검색", second.kwargs["contents"])
-                self.assertIn("1️⃣ 2건, 2️⃣ 2건", second.kwargs["contents"])
+                self.assertIn("최대 3개 사건", second.kwargs["contents"])
 
     def test_dry_run_never_retries_and_live_stops_after_two_failures(self):
         for dry_run, attempts in ((True, 1), (False, 2)):
@@ -118,22 +129,27 @@ class NewsletterTests(unittest.TestCase):
         if live:
             env.update(TELEGRAM_BOT_TOKEN="test", TELEGRAM_CHAT_ID="test")
         self.enterContext(patch.dict(os.environ, env, clear=True))
+        # 운영 파일이 오늘 이미 발행된 상태여도 테스트는 최초 발행을 재현한다.
+        records = bot.storage.load_records(bot.DATA_DIR)
+        self.enterContext(patch.object(bot.storage, "load_records", return_value=(
+            *records[:3], {"version": 1, "events": []}, {"version": 1, "status": "pending"})))
+        self.enterContext(patch.object(bot.jobs_registry, "load", return_value=[]))
         self.enterContext(patch.object(bot.genai, "Client", return_value=self.client))
-        article = dict(time="09:00", title="기사", press="신문", summary="요약", url="https://example.org")
+        article = dict(date="2026-12-16", time="09:00", title="기사", press="신문", summary="요약", url="https://example.org")
         self.enterContext(patch.object(bot.rss_feeds, "fetch_all", return_value=([article] * 10, [])))
         self.enterContext(patch.object(bot.rss_feeds, "fetch_opinions", return_value=([], [])))
         self.collect = self.enterContext(patch.object(bot.job_sources, "collect", return_value=([], ["잡알리오"])))
         self.send = self.enterContext(patch.object(bot, "send_to_telegram"))
-        self.write = self.enterContext(patch.object(Path, "write_text"))
-        return bot.NEWSLETTER_START + "\n오늘의 요약\n1️⃣\n" + "기사 " * 200 + "\n2️⃣\n4️⃣"
+        self.write = self.enterContext(patch.object(bot.storage, "publish"))
+        return draft()
 
     def test_dry_run_validates_without_telegram_or_files(self):
         body = self.setup_pipeline()
-        self.generate.return_value = response(text=body + "\n<topics>기준금리</topics>")
+        self.generate.return_value = response(text=body)
         bot.main(dry_run=True)
         self.assertIn("진단 완료", self.log.getvalue())
-        self.generate.return_value = response(text=body)
-        with self.assertRaisesRegex(RuntimeError, "topics"):
+        self.generate.return_value = response(text=draft(topics=[]))
+        with self.assertRaisesRegex(RuntimeError, "응답 형식"):
             bot.main(dry_run=True)
         self.send.assert_not_called()
         self.write.assert_not_called()
@@ -141,7 +157,7 @@ class NewsletterTests(unittest.TestCase):
     def test_live_retry_delivers_only_the_validated_replacement(self):
         body = self.setup_pipeline(live=True)
         self.generate.side_effect = [
-            response("MAX_TOKENS", "미완성 뉴스"), response(text=body + "\n<topics>금리</topics>")
+            response("MAX_TOKENS", "미완성 뉴스"), response(text=body)
         ]
         bot.main()
         self.send.assert_called_once()
@@ -151,16 +167,56 @@ class NewsletterTests(unittest.TestCase):
         self.collect.assert_called_once()
         self.assertIn(bot.SITE_FOOTER, delivered)
         self.assertTrue(self.write.called)
+        self.assertLess(len(delivered), 500)
+        self.assertNotIn("답변 방향", delivered)
+        self.assertEqual(len(self.write.call_args.args[0]), 6)
 
     def test_send_failure_never_retries_or_saves(self):
         body = self.setup_pipeline(live=True)
-        self.generate.return_value = response(text=body + "\n<topics>금리</topics>")
+        self.generate.return_value = response(text=body)
         self.send.side_effect = RuntimeError("전송 오류")
         with self.assertRaisesRegex(RuntimeError, "전송 오류"):
             bot.main()
         self.generate.assert_called_once()
         self.send.assert_called_once()
         self.write.assert_not_called()
+
+
+    def test_rss_shortage_still_checks_jobs_and_never_publishes(self):
+        self.setup_pipeline(live=True)
+        with patch.object(bot.rss_feeds, "fetch_all", return_value=([], ["피드"])):
+            with self.assertRaisesRegex(RuntimeError, "RSS 수집 부족"):
+                bot.main()
+        self.collect.assert_called_once()
+        self.generate.assert_not_called()
+        self.send.assert_not_called()
+        self.write.assert_not_called()
+
+    def test_invalid_body_or_references_never_delivered(self):
+        self.setup_pipeline(live=True)
+        for text in ("{}", draft(background="한 줄", analysis="한 줄", answer="한 줄"),
+                     draft(readingRefs=[11]), draft(summary="검색하겠습니다"), draft(summary="https://fake.test")):
+            self.generate.return_value = response(text=text)
+            with self.assertRaises(RuntimeError):
+                bot.main()
+        self.send.assert_not_called()
+        self.write.assert_not_called()
+
+    def test_failure_of_job_collector_does_not_abort_news(self):
+        self.setup_pipeline(live=True)
+        self.collect.side_effect = RuntimeError("private-error")
+        self.generate.return_value = response(text=draft())
+        bot.main()
+        self.send.assert_called_once()
+        self.assertIn("채용 수집 전체", self.send.call_args.args[2])
+        self.assertNotIn("private-error", self.log.getvalue())
+
+    def test_telegram_http_success_still_requires_ok(self):
+        with patch.object(bot.requests, "post") as post:
+            post.return_value.json.return_value = {"ok": False}
+            with self.assertRaisesRegex(RuntimeError, "전송 확인 불가"):
+                bot.send_to_telegram("test", "test", "본문")
+            post.assert_called_once()
 
 
 if __name__ == "__main__":

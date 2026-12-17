@@ -156,7 +156,9 @@ def collect(today: date, read=_read, *, known_urls=()):
                 if today <= end:
                     activity = bool(linkareer.ACTIVITY.search(linkareer.compact(title)))
                     source = {_woori: "우리은행", _nh: "농협은행", _alio: "잡알리오", _detail: "금융투자협회"}[fetch]
-                    found.append(dict(company=company, title=title, group=group, start=start.isoformat(),
+                    found.append(dict(company=company, title=title, group=group,
+                                      start=None if fetch is _alio else start.isoformat(),
+                                      posted=start.isoformat() if fetch is _alio else None,
                                       deadline=end.isoformat(), url=url, source=source, activity=activity,
                                       local=is_local(" ".join(region) or title),
                                       note="학년·재학 요건 확인" if activity else ""))
