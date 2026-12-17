@@ -1,4 +1,96 @@
 {
-  "lastUpdated": "2026.12.16",
-  "jobs": []
+  "lastUpdated": "2026.12.17",
+  "jobs": [
+    {
+      "company": "DB증권",
+      "title": "[DB증권] 2026년 업무직 신입 채용연계형 인턴사원 모집",
+      "group": "증권",
+      "start": "2026-12-08",
+      "deadline": "2026-12-17",
+      "url": "https://linkareer.com/activity/370004",
+      "source": "링커리어",
+      "note": "졸업·학적 요건 확인",
+      "activity": false,
+      "local": false,
+      "found": "2026-12-17"
+    },
+    {
+      "company": "(주)멀티캠퍼스",
+      "title": "[KB국민은행] IT's Your Life 8기 모집 (26.11.25 ~ 26.12.20)",
+      "group": "은행",
+      "start": "2026-11-25",
+      "deadline": "2026-12-20",
+      "url": "https://linkareer.com/activity/367058",
+      "source": "링커리어",
+      "note": "졸업·학적 요건 확인",
+      "activity": true,
+      "local": false,
+      "found": "2026-12-17"
+    },
+    {
+      "company": "강원신용보증재단",
+      "title": "[강원신용보증재단] 2027년 제1차 신입직원(일반직 6급) 채용 공고",
+      "group": "금융공기업",
+      "start": "2026-12-10",
+      "deadline": "2026-12-21",
+      "url": "https://linkareer.com/activity/370846",
+      "source": "링커리어",
+      "note": "학력 제한 없음",
+      "activity": false,
+      "local": false,
+      "found": "2026-12-17"
+    },
+    {
+      "company": "유안타증권",
+      "title": "[유안타증권] 감사팀 신입/경력직원 채용",
+      "group": "증권",
+      "start": "2026-12-11",
+      "deadline": "2026-12-23",
+      "url": "https://linkareer.com/activity/371047",
+      "source": "링커리어",
+      "note": "학력 제한 없음",
+      "activity": false,
+      "local": false,
+      "found": "2026-12-17"
+    },
+    {
+      "company": "(재)우체국금융개발원",
+      "title": "우체국금융개발원 2027년 1차 공개채용 공고",
+      "group": "금융공기업",
+      "start": "2026-12-10",
+      "deadline": "2026-12-24",
+      "url": "https://job.alio.go.kr/recruitview.do?idx=308007",
+      "source": "잡알리오",
+      "note": "",
+      "activity": false,
+      "local": false,
+      "found": "2026-12-17"
+    },
+    {
+      "company": "NH농협은행",
+      "title": "[NH농협은행] NH농협은행 대학생홍보대사 N돌핀 15기 모집",
+      "group": "은행",
+      "start": "2026-12-14",
+      "deadline": "2027-01-03",
+      "url": "https://with.nonghyup.com/jbnf/jbnfDtl.do?jbnfSqno=91651",
+      "source": "농협은행",
+      "note": "2~3학년 조건 확인",
+      "activity": true,
+      "local": false,
+      "found": "2026-12-17"
+    },
+    {
+      "company": "(주)신한은행",
+      "title": "제46기 신한은행 대학생 홍보대사 모집",
+      "group": "은행",
+      "start": "2026-12-23",
+      "deadline": "2027-01-07",
+      "url": "https://linkareer.com/activity/371080",
+      "source": "링커리어",
+      "note": "4학년 2학기 제외 · 학적 요건 확인",
+      "activity": true,
+      "local": false,
+      "found": "2026-12-17"
+    }
+  ]
 }
