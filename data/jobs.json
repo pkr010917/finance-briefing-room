@@ -1,19 +1,10 @@
 {
-  "lastUpdated": "2026.12.17",
+  "lastUpdated": "2026.12.18",
+  "failedSources": [
+    "금융투자협회 1쪽",
+    "금융투자협회 2쪽"
+  ],
   "jobs": [
-    {
-      "company": "DB증권",
-      "title": "[DB증권] 2026년 업무직 신입 채용연계형 인턴사원 모집",
-      "group": "증권",
-      "start": "2026-12-08",
-      "deadline": "2026-12-17",
-      "url": "https://linkareer.com/activity/370004",
-      "source": "링커리어",
-      "note": "졸업·학적 요건 확인",
-      "activity": false,
-      "local": false,
-      "found": "2026-12-17"
-    },
     {
       "company": "(주)멀티캠퍼스",
       "title": "[KB국민은행] IT's Your Life 8기 모집 (26.11.25 ~ 26.12.20)",
@@ -25,7 +16,9 @@
       "note": "졸업·학적 요건 확인",
       "activity": true,
       "local": false,
-      "found": "2026-12-17"
+      "found": "2026-12-17",
+      "posted": null,
+      "verifiedOn": "2026-12-18"
     },
     {
       "company": "강원신용보증재단",
@@ -38,7 +31,9 @@
       "note": "학력 제한 없음",
       "activity": false,
       "local": false,
-      "found": "2026-12-17"
+      "found": "2026-12-17",
+      "posted": null,
+      "verifiedOn": "2026-12-18"
     },
     {
       "company": "유안타증권",
@@ -51,20 +46,24 @@
       "note": "학력 제한 없음",
       "activity": false,
       "local": false,
-      "found": "2026-12-17"
+      "found": "2026-12-17",
+      "posted": null,
+      "verifiedOn": "2026-12-18"
     },
     {
       "company": "(재)우체국금융개발원",
       "title": "우체국금융개발원 2027년 1차 공개채용 공고",
       "group": "금융공기업",
-      "start": "2026-12-10",
+      "start": null,
       "deadline": "2026-12-24",
       "url": "https://job.alio.go.kr/recruitview.do?idx=308007",
       "source": "잡알리오",
       "note": "",
       "activity": false,
       "local": false,
-      "found": "2026-12-17"
+      "found": "2026-12-17",
+      "posted": "2026-12-10",
+      "verifiedOn": null
     },
     {
       "company": "NH농협은행",
@@ -77,7 +76,9 @@
       "note": "2~3학년 조건 확인",
       "activity": true,
       "local": false,
-      "found": "2026-12-17"
+      "found": "2026-12-17",
+      "posted": null,
+      "verifiedOn": "2026-12-18"
     },
     {
       "company": "(주)신한은행",
@@ -90,7 +91,9 @@
       "note": "4학년 2학기 제외 · 학적 요건 확인",
       "activity": true,
       "local": false,
-      "found": "2026-12-17"
+      "found": "2026-12-17",
+      "posted": null,
+      "verifiedOn": "2026-12-18"
     }
   ]
 }

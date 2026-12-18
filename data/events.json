@@ -1,4 +1,28 @@
 {
   "version": 1,
-  "events": []
+  "events": [
+    {
+      "fact": "내년 1분기 30조 원 규모의 회사채 만기가 도래하며 단기금리 상승 속에 은행 대출을 찾던 기업들이 회사채 복귀를 검토하고 있다.",
+      "before": "이전 상태 미확인",
+      "meaning": "단기금리 및 채권 여건에 따라 은행 우량 대기업 대출 수요가 회사채 시장으로 일부 이전될 수 있다.",
+      "next": "연초 회사채 수요예측 결과와 은행권 대기업 여신 잔액 추이",
+      "id": "e-620fc401db43e828",
+      "trendId": "other",
+      "trend": "기타",
+      "section": "은행",
+      "level": 3,
+      "status": "reported",
+      "sources": [
+        {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4450244",
+          "title": "[얼어붙은 채권조달] 고금리에 은행 찾던 기업들…연초 회사채 복귀 채비",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-18"
+        }
+      ],
+      "recordedOn": "2026-12-18",
+      "eventDate": null,
+      "effectiveDate": null
+    }
+  ]
 }

@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026.12.17",
+  "lastUpdated": "2026.12.18",
   "trends": [
     {
       "category": "금리·정책",
@@ -129,7 +129,8 @@
           "date": "2026-09-22"
         }
       ],
-      "query": "한국은행 기준금리 인하"
+      "query": "한국은행 기준금리 인하",
+      "id": "t-cd62174627784ceb"
     },
     {
       "category": "은행",
@@ -259,7 +260,8 @@
           "date": "2026-08-21"
         }
       ],
-      "query": "가계대출 총량규제 스트레스 DSR"
+      "query": "가계대출 총량규제 스트레스 DSR",
+      "id": "t-2c0323c26905ab76"
     },
     {
       "category": "은행",
@@ -389,7 +391,8 @@
           "date": "2026-09-10"
         }
       ],
-      "query": "은행 비이자이익 확대"
+      "query": "은행 비이자이익 확대",
+      "id": "t-416dd5085a4065e7"
     },
     {
       "category": "은행·증권",
@@ -519,7 +522,8 @@
           "date": "2026-08-18"
         }
       ],
-      "query": "은행 AI 전환 에이전틱"
+      "query": "은행 AI 전환 에이전틱",
+      "id": "t-d1fbdd02bb7f4a7c"
     },
     {
       "category": "디지털자산",
@@ -649,7 +653,8 @@
           "date": "2026-08-14"
         }
       ],
-      "query": "원화 스테이블코인 은행"
+      "query": "원화 스테이블코인 은행",
+      "id": "t-96167949c988e167"
     },
     {
       "category": "금융지주",
@@ -779,7 +784,8 @@
           "date": "2026-08-24"
         }
       ],
-      "query": "금융지주 밸류업 주주환원"
+      "query": "금융지주 밸류업 주주환원",
+      "id": "t-850709765af4810b"
     },
     {
       "category": "금융지주",
@@ -909,7 +915,8 @@
           "date": "2026-08-21"
         }
       ],
-      "query": "생산적 금융 금융지주"
+      "query": "생산적 금융 금융지주",
+      "id": "t-0cb6eb0ab60da94d"
     },
     {
       "category": "은행",
@@ -1039,7 +1046,8 @@
           "date": "2026-08-05"
         }
       ],
-      "query": "은행 글로벌 진출 동남아"
+      "query": "은행 글로벌 진출 동남아",
+      "id": "t-075606834b5965d8"
     },
     {
       "title": "금융사고·내부통제 부실 리스크",
@@ -1169,10 +1177,25 @@
           "url": "https://www.yna.co.kr/view/AKR20261002042300017",
           "date": "2026-10-02"
         }
-      ]
+      ],
+      "id": "t-48fb6b963152fe06"
     }
   ],
   "unclassified": [
+    {
+      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4450273",
+      "title": "[한은 지방이전] 초유의 파업 가능성에 채권시장 '긴장'",
+      "press": "news.einfomax.co.kr",
+      "publishedOn": "2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4450244",
+      "title": "[얼어붙은 채권조달] 고금리에 은행 찾던 기업들…연초 회사채 복귀 채비",
+      "press": "news.einfomax.co.kr",
+      "publishedOn": "2026-12-18",
+      "date": "2026-12-18"
+    },
     {
       "title": "한은 부서장도 지방이전 반대 성명…\"논의 즉각 중단 요구\"",
       "press": "news.einfomax.co.kr",
