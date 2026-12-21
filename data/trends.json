@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026.12.18",
+  "lastUpdated": "2026.12.21",
   "trends": [
     {
       "category": "금리·정책",
@@ -402,6 +402,13 @@
       "desc": "금융그룹들이 단순 챗봇을 넘어 업무 방식·고객 접점·인력 구조까지 AI 중심으로 다시 짜는 흐름입니다. 계기는 금융당국의 망분리 규제 완화로, 클라우드와 생성형 AI를 은행 내부 업무에 쓸 수 있는 길이 열리면서 5대 금융그룹의 경쟁이 본격화됐습니다. 농협은행의 '에이전틱 AI 뱅크' 선언, KB금융의 '전 직원 AI 인재화'처럼 그룹 차원의 전환 전략이 잇따르고, AI가 스스로 업무를 처리하는 '에이전틱' 단계로 진화하는 것이 다음 승부처입니다. 이 트렌드는 점포 축소·인력 구조 재편과 맞물려 있어 금융권 취업 시장에도 직접적인 영향을 줍니다. AI 투자가 실제 비용 절감과 수익으로 이어지는지, 아니면 구호에 그치는지가 장기적인 판별 기준입니다.",
       "articles": [
         {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4450562",
+          "title": "메리츠증권, 'AI 해킹'대비 해외 IP 접속 일시차단…업계 선제 대응 확산",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-21",
+          "date": "2026-12-21"
+        },
+        {
           "title": "JB금융그룹, GIST와 손잡고 금융·AI 인재 키운다…벤처투자도 협력",
           "press": "mt.co.kr",
           "url": "https://www.mt.co.kr/policy/2026/12/17/2026121709574145037",
@@ -513,12 +520,6 @@
           "title": "무디스, 韓성장률 3.5%로 '깜짝' 상향…대체 메모리기업 제한적",
           "press": "yna.co.kr",
           "url": "https://www.yna.co.kr/view/AKR20260817048700002",
-          "date": "2026-08-18"
-        },
-        {
-          "title": "\"반도체 호황 내년 중반까지\"…무디스, 韓 성장률 전망 대폭 상향",
-          "press": "hankyung.com",
-          "url": "https://www.hankyung.com/article/2026081857277",
           "date": "2026-08-18"
         }
       ],
@@ -664,6 +665,13 @@
       "desc": "한국 은행주는 오랫동안 이익 규모에 비해 주가가 낮은 '만년 저평가' 상태였고, 이를 해소하려는 정부의 밸류업 정책과 함께 금융지주들이 배당 확대와 자사주 매입·소각을 크게 늘리는 흐름입니다. 핵심 지표는 보통주자본(CET1) 비율로, 목표치를 넘는 초과자본을 주주에게 돌려주는 방식이 업계 표준으로 자리잡았습니다. 그래서 은행 실적 뉴스를 볼 때는 순이익 규모만큼이나 '환원율'(순이익 중 배당과 자사주로 돌려주는 비율)이 중요해졌습니다. 외국인 투자자 수급과 주가가 환원 정책 발표에 민감하게 반응하는 것도 특징입니다. 다만 정부가 생산적 금융(대출 확대)을 동시에 요구하고 있어, 자본을 주주환원에 쓸지 성장에 쓸지의 긴장 관계가 상존합니다.",
       "articles": [
         {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4450542",
+          "title": "함영주의 1조 베팅, 두나무 장외가 '뚝'…주주환원 변수로",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-21",
+          "date": "2026-12-21"
+        },
+        {
           "title": "자본시장 안정성 더 조인다…레버리지 ETF 보완·긴급조치권 '속도'",
           "press": "news.einfomax.co.kr",
           "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4438304",
@@ -776,12 +784,6 @@
           "press": "mt.co.kr",
           "url": "https://www.mt.co.kr/stock/2026/08/25/2026082418594810193",
           "date": "2026-08-25"
-        },
-        {
-          "title": "수백조 쥐는 삼전닉스 주주에 절반 푼다",
-          "press": "mt.co.kr",
-          "url": "https://www.mt.co.kr/industry/2026/08/24/2026082319483644936",
-          "date": "2026-08-24"
         }
       ],
       "query": "금융지주 밸류업 주주환원",
@@ -1182,6 +1184,13 @@
     }
   ],
   "unclassified": [
+    {
+      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4450554",
+      "title": "[현장에서] 상호금융 향한 채찍질…\"당근책도 절실\"",
+      "press": "news.einfomax.co.kr",
+      "publishedOn": "2026-12-21",
+      "date": "2026-12-21"
+    },
     {
       "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4450273",
       "title": "[한은 지방이전] 초유의 파업 가능성에 채권시장 '긴장'",

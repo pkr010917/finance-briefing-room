@@ -1,25 +1,10 @@
 {
-  "lastUpdated": "2026.12.18",
+  "lastUpdated": "2026.12.21",
   "failedSources": [
     "금융투자협회 1쪽",
     "금융투자협회 2쪽"
   ],
   "jobs": [
-    {
-      "company": "(주)멀티캠퍼스",
-      "title": "[KB국민은행] IT's Your Life 8기 모집 (26.11.25 ~ 26.12.20)",
-      "group": "은행",
-      "start": "2026-11-25",
-      "deadline": "2026-12-20",
-      "url": "https://linkareer.com/activity/367058",
-      "source": "링커리어",
-      "note": "졸업·학적 요건 확인",
-      "activity": true,
-      "local": false,
-      "found": "2026-12-17",
-      "posted": null,
-      "verifiedOn": "2026-12-18"
-    },
     {
       "company": "강원신용보증재단",
       "title": "[강원신용보증재단] 2027년 제1차 신입직원(일반직 6급) 채용 공고",
@@ -33,7 +18,7 @@
       "local": false,
       "found": "2026-12-17",
       "posted": null,
-      "verifiedOn": "2026-12-18"
+      "verifiedOn": "2026-12-21"
     },
     {
       "company": "유안타증권",
@@ -48,7 +33,7 @@
       "local": false,
       "found": "2026-12-17",
       "posted": null,
-      "verifiedOn": "2026-12-18"
+      "verifiedOn": "2026-12-21"
     },
     {
       "company": "(재)우체국금융개발원",
@@ -66,6 +51,21 @@
       "verifiedOn": null
     },
     {
+      "company": "타임금융교육원",
+      "title": "[타임금융교육원] 금융실무과정 106기 (~12/26 마감)",
+      "group": "기타",
+      "start": "2026-12-18",
+      "deadline": "2026-12-26",
+      "posted": null,
+      "verifiedOn": "2026-12-21",
+      "url": "https://linkareer.com/activity/372245",
+      "source": "링커리어",
+      "note": "학년·재학 요건 확인",
+      "activity": true,
+      "local": false,
+      "found": "2026-12-21"
+    },
+    {
       "company": "NH농협은행",
       "title": "[NH농협은행] NH농협은행 대학생홍보대사 N돌핀 15기 모집",
       "group": "은행",
@@ -78,7 +78,7 @@
       "local": false,
       "found": "2026-12-17",
       "posted": null,
-      "verifiedOn": "2026-12-18"
+      "verifiedOn": "2026-12-21"
     },
     {
       "company": "(주)신한은행",
@@ -93,7 +93,7 @@
       "local": false,
       "found": "2026-12-17",
       "posted": null,
-      "verifiedOn": "2026-12-18"
+      "verifiedOn": "2026-12-21"
     }
   ]
 }

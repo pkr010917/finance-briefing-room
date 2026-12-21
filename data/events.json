@@ -23,6 +23,75 @@
       "recordedOn": "2026-12-18",
       "eventDate": null,
       "effectiveDate": null
+    },
+    {
+      "fact": "하나금융지주가 디지털자산 시장 주도권 확보를 위해 추진한 1조원 규모의 두나무 투자가 장외주가 하락 및 주식교환 지연으로 평가 부담을 안으며 내년 주주환원 변수로 떠올랐다.",
+      "before": "3분기까지는 두나무 장외주가 하락분을 지분가치 평가에 반영할 필요가 없던 상태였다.",
+      "meaning": "비상장 지분의 평가손실이 현실화될 경우 금융지주의 보통주자본(CET1) 비율이 하락하여 목표로 했던 주주환원 및 배당 확대 여력이 축소될 수 있다.",
+      "next": "네이버파이낸셜과 두나무 간 주식교환 진행 일정과 결산 시점의 두나무 지분 평가손상 인식 여부.",
+      "id": "e-ba3310425bb7f125",
+      "trendId": "t-850709765af4810b",
+      "trend": "밸류업·주주환원",
+      "section": "은행",
+      "level": 3,
+      "status": "reported",
+      "sources": [
+        {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4450542",
+          "title": "함영주의 1조 베팅, 두나무 장외가 '뚝'…주주환원 변수로",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-21"
+        }
+      ],
+      "recordedOn": "2026-12-21",
+      "eventDate": null,
+      "effectiveDate": null
+    },
+    {
+      "fact": "올해 상반기 전국 신협의 52%, 새마을금고의 51%가 적자를 기록한 가운데 금융위원회가 관계부처와 상호금융정책협의회를 열고 적기시정조치 제도 개선을 논의했다.",
+      "before": "약 1년 동안 상호금융정책협의회가 열리지 않으며 부처 간 제도 개선 논의가 지연되던 상태였다.",
+      "meaning": "상호금융권의 부실 정리가 본격화되면 2금융권 건전성 위기가 은행권으로 전이되는 것을 억제할 수 있으나 취약차주 재구조화 부담이 가중될 수 있다.",
+      "next": "상호금융정책협의회에서 확정 발표될 업권별 적기시정조치 세부 기준 및 이행 일정.",
+      "id": "e-1a16082e69e438ee",
+      "trendId": "other",
+      "trend": "기타",
+      "section": "정책",
+      "level": 3,
+      "status": "reported",
+      "sources": [
+        {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4450554",
+          "title": "[현장에서] 상호금융 향한 채찍질…\"당근책도 절실\"",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-21"
+        }
+      ],
+      "recordedOn": "2026-12-21",
+      "eventDate": null,
+      "effectiveDate": null
+    },
+    {
+      "fact": "메리츠증권이 AI를 악용한 사이버 공격 위협과 업계 연쇄 해킹 우려에 대응해 해외 IP를 통한 홈페이지 및 일부 서비스 접속을 일시 차단하는 선제 조치를 취했다.",
+      "before": "해외 IP를 통한 접속 차단 없이 일반적인 방화벽 수준의 보안 체계를 유지하던 상태였다.",
+      "meaning": "금융권 전반에서 AI 기반 사이버 해킹에 대비한 망분리 및 접속 통제가 비이자 디지털 금융 서비스 운영의 안정성 관리 기준으로 확산될 수 있다.",
+      "next": "해외 IP 접속 차단 조치의 연장 여부 및 타 은행·금융사로의 접속 통제 확대 여부.",
+      "id": "e-7009b09fc1ab0257",
+      "trendId": "t-d1fbdd02bb7f4a7c",
+      "trend": "AI 대전환 (AX)",
+      "section": "은행",
+      "level": 3,
+      "status": "reported",
+      "sources": [
+        {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4450562",
+          "title": "메리츠증권, 'AI 해킹'대비 해외 IP 접속 일시차단…업계 선제 대응 확산",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-21"
+        }
+      ],
+      "recordedOn": "2026-12-21",
+      "eventDate": null,
+      "effectiveDate": null
     }
   ]
 }
