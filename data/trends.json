@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026.12.21",
+  "lastUpdated": "2026.12.22",
   "trends": [
     {
       "category": "금리·정책",
@@ -1060,6 +1060,20 @@
       "query": "금융사고 내부통제",
       "articles": [
         {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4450794",
+          "title": "정태영 현대카드 부회장, 해킹 사고 사과…\"여전히 부족했다\"",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-22",
+          "date": "2026-12-22"
+        },
+        {
+          "url": "https://www.mt.co.kr/finance/2026/12/22/2026122211005767521",
+          "title": "정태영 현대카드 부회장, 해킹사고 사과…\"저희가 부족했다\"",
+          "press": "mt.co.kr",
+          "publishedOn": "2026-12-22",
+          "date": "2026-12-22"
+        },
+        {
           "title": "신한금융, 화이트해커 직접 키운다…보안 역량 인재에 채용 우대도",
           "press": "mt.co.kr",
           "url": "https://www.mt.co.kr/finance/2026/12/16/2026121609284250006",
@@ -1166,24 +1180,26 @@
           "press": "mt.co.kr",
           "url": "https://www.mt.co.kr/finance/2026/10/05/2026100215065869551",
           "date": "2026-10-05"
-        },
-        {
-          "title": "금감원 사모운용사 위법행위, 시장퇴출로 단호히 대응",
-          "press": "yna.co.kr",
-          "url": "https://www.yna.co.kr/view/AKR20261002037900002",
-          "date": "2026-10-02"
-        },
-        {
-          "title": "신한은행 해킹 서버서 '중국어 AI 침투도구' 흔적",
-          "press": "yna.co.kr",
-          "url": "https://www.yna.co.kr/view/AKR20261002042300017",
-          "date": "2026-10-02"
         }
       ],
       "id": "t-48fb6b963152fe06"
     }
   ],
   "unclassified": [
+    {
+      "url": "https://www.mt.co.kr/economy/2026/12/22/2026122209214134980",
+      "title": "불법사금융 등 민생침해범죄 잡는다…공정위·금융위·국세청·금감원 공조",
+      "press": "mt.co.kr",
+      "publishedOn": "2026-12-22",
+      "date": "2026-12-22"
+    },
+    {
+      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4450805",
+      "title": "李대통령, 연체채권 '최장 15년' 정리 방안 재검토 지시…\"털어줄 건 빨리 털어야\"",
+      "press": "news.einfomax.co.kr",
+      "publishedOn": "2026-12-22",
+      "date": "2026-12-22"
+    },
     {
       "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4450554",
       "title": "[현장에서] 상호금융 향한 채찍질…\"당근책도 절실\"",
@@ -1654,12 +1670,6 @@
       "press": "mt.co.kr",
       "url": "https://www.mt.co.kr/finance/2026/08/24/2026082319465582489",
       "date": "2026-08-24"
-    },
-    {
-      "title": "지방이전 발표 목전 술렁이는 관가·금융권…집단행동 확대 조짐",
-      "press": "yna.co.kr",
-      "url": "https://www.yna.co.kr/view/AKR20260818159800002",
-      "date": "2026-08-19"
     }
   ],
   "lastDiscoveryAt": "2026-12-16T10:36:41.630113+09:00"

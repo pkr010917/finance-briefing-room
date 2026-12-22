@@ -92,6 +92,58 @@
       "recordedOn": "2026-12-21",
       "eventDate": null,
       "effectiveDate": null
+    },
+    {
+      "fact": "대통령이 국무회의에서 금융공공기관의 연체채권 소멸시효를 최장 15년 이내에 완성하도록 한 금융위 방안에 대해 신속 조정을 위한 재검토를 지시했다.",
+      "before": "금융당국이 금융공공기관 연체채권 소멸시효를 최장 15년 이내에 완성하도록 정비하는 방안을 추진하고 있었다.",
+      "meaning": "부실채권의 조기 소각과 채무조정 속도가 빨라지면 민간 은행권으로도 차주 채무감면 및 조기 매각 압박이 확산될 수 있다.",
+      "next": "금융위원회가 마련할 연체채권 소각·조정 단축 세부 수정안과 적용 대상 범위.",
+      "id": "e-64a01b613ca733eb",
+      "trendId": "other",
+      "trend": "기타",
+      "section": "정책",
+      "level": 3,
+      "status": "reported",
+      "sources": [
+        {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4450805",
+          "title": "李대통령, 연체채권 '최장 15년' 정리 방안 재검토 지시…\"털어줄 건 빨리 털어야\"",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-22"
+        }
+      ],
+      "recordedOn": "2026-12-22",
+      "eventDate": null,
+      "effectiveDate": null
+    },
+    {
+      "fact": "현대카드 정태영 부회장이 2주 전 발생한 가맹점주 약 80만명의 개인정보 유출 해킹 사고와 관련해 공식 사과문을 게시했다.",
+      "before": "해킹 사고 발생 사실이 내부 조사 및 수습 단계에 머물러 있었다.",
+      "meaning": "금융권 전반의 고객 및 가맹점 데이터 보안 위험이 부각되어 전 금융권에 대한 당국의 보안 실태 검사와 내부통제 점검이 강화될 수 있다.",
+      "next": "금융당국의 현장검사 실시 여부 및 2차 피해 방지 대책 발표.",
+      "id": "e-c9b45db099a80ecd",
+      "trendId": "t-48fb6b963152fe06",
+      "trend": "금융사고·내부통제 부실 리스크",
+      "section": "은행",
+      "level": 3,
+      "status": "reported",
+      "sources": [
+        {
+          "url": "https://www.mt.co.kr/finance/2026/12/22/2026122211005767521",
+          "title": "정태영 현대카드 부회장, 해킹사고 사과…\"저희가 부족했다\"",
+          "press": "mt.co.kr",
+          "publishedOn": "2026-12-22"
+        },
+        {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4450794",
+          "title": "정태영 현대카드 부회장, 해킹 사고 사과…\"여전히 부족했다\"",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-22"
+        }
+      ],
+      "recordedOn": "2026-12-22",
+      "eventDate": null,
+      "effectiveDate": null
     }
   ]
 }
