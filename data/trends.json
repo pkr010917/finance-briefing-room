@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026.12.22",
+  "lastUpdated": "2026.12.24",
   "trends": [
     {
       "category": "금리·정책",
@@ -797,6 +797,13 @@
       "desc": "'돈이 부동산이 아니라 산업으로 흐르게 하자'는 정부 정책 기조 아래, 5대 금융지주가 2030년까지 생산적·포용금융에 총 508조 원을 투입하기로 약속한 흐름입니다. 은행 자산의 중심을 가계·부동산 대출에서 기업금융·모험자본으로 옮기라는 요구로, 가계대출 총량규제와 동전의 양면을 이룹니다. 각 지주는 반도체·AI·이차전지 같은 전략 산업 지원과 벤처 투자 확대를 앞다퉈 발표하고 있으며, 집행 실적이 분기마다 공개되는 것이 특징입니다. 관전 포인트는 구호에 그치지 않고 실제 자금이 산업으로 도는지(집행률), 그리고 주주환원 확대와 동시에 이만한 자금을 풀 수 있는지(자본 여력)입니다. 은행의 사회적 역할과 수익성 사이의 줄다리기를 가장 잘 보여주는 트렌드입니다.",
       "articles": [
         {
+          "url": "https://www.yna.co.kr/view/AKR20261224057100001",
+          "title": "워크아웃 제도 4년 더 연장…기업구조조정 촉진법 국무회의 통과",
+          "press": "yna.co.kr",
+          "publishedOn": "2026-12-24",
+          "date": "2026-12-24"
+        },
+        {
           "title": "[국민성장펀드 리뷰] 블라인드 펀드부터 국민참여형까지…운용사 새 먹거리",
           "press": "news.einfomax.co.kr",
           "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4450044",
@@ -908,12 +915,6 @@
           "title": "국민연금 책임투자 강화…대체투자에도 ESG 원칙 적용한다",
           "press": "yna.co.kr",
           "url": "https://www.yna.co.kr/view/AKR20260820170200530",
-          "date": "2026-08-21"
-        },
-        {
-          "title": "신한금융 \"반도체 수혜 편중…외형 성장·체감경기 괴리\"",
-          "press": "yna.co.kr",
-          "url": "https://www.yna.co.kr/view/AKR20260820167300002",
           "date": "2026-08-21"
         }
       ],
@@ -1186,6 +1187,27 @@
     }
   ],
   "unclassified": [
+    {
+      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451182",
+      "title": "한병도 \"한은법 개정 착수…국힘, 법안 처리에 협력하길\"",
+      "press": "news.einfomax.co.kr",
+      "publishedOn": "2026-12-24",
+      "date": "2026-12-24"
+    },
+    {
+      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451200",
+      "title": "한국은행 세종 이전 현실화에 외환시장도 우려…\"신뢰 훼손\"",
+      "press": "news.einfomax.co.kr",
+      "publishedOn": "2026-12-24",
+      "date": "2026-12-24"
+    },
+    {
+      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451196",
+      "title": "IBK기업은행, 포용금융 최고책임자에 유일광 전무 지정",
+      "press": "news.einfomax.co.kr",
+      "publishedOn": "2026-12-24",
+      "date": "2026-12-24"
+    },
     {
       "url": "https://www.mt.co.kr/economy/2026/12/22/2026122209214134980",
       "title": "불법사금융 등 민생침해범죄 잡는다…공정위·금융위·국세청·금감원 공조",
@@ -1652,25 +1674,7 @@
       "press": "einfomax.co.kr",
       "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4431537",
       "date": "2026-08-25"
-    },
-    {
-      "title": "2분기 순대외자산 7536억→640억弗…최대폭 감소",
-      "press": "hankyung.com",
-      "url": "https://www.hankyung.com/article/2026082031211",
-      "date": "2026-08-21"
-    },
-    {
-      "title": "금융노조 내달 4일 총파업…\"국책은행 지방이전 시도 중단해야\"",
-      "press": "yna.co.kr",
-      "url": "https://www.yna.co.kr/view/AKR20260827079600004",
-      "date": "2026-08-27"
-    },
-    {
-      "title": "금융위 지방이전 강행? 이번주 국무회의 주목",
-      "press": "mt.co.kr",
-      "url": "https://www.mt.co.kr/finance/2026/08/24/2026082319465582489",
-      "date": "2026-08-24"
     }
   ],
-  "lastDiscoveryAt": "2026-12-16T10:36:41.630113+09:00"
+  "lastDiscoveryAt": "2026-12-24T11:06:56.156692+09:00"
 }
