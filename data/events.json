@@ -219,6 +219,58 @@
       "recordedOn": "2026-12-24",
       "eventDate": null,
       "effectiveDate": null
+    },
+    {
+      "fact": "KB·신한·하나·우리 등 4대 금융지주가 연말 조직개편에서 포용금융 확대와 AI 보안 강화에 초점을 맞추고 전담 체계를 구축하기로 했다.",
+      "before": "이전 상태 미확인",
+      "meaning": "상생금융의 제도적 내재화와 IT 환경 변화에 대응한 보안 통제 수준이 전 금융권으로 확산될 수 있다.",
+      "next": "각 금융지주의 세부 개편안 실행과 구체적인 포용금융 공급 목표치 발표 여부를 확인한다.",
+      "id": "e-b59af6d0c47fa1fb",
+      "trendId": "t-48fb6b963152fe06",
+      "trend": "금융사고·내부통제 부실 리스크",
+      "section": "은행",
+      "level": 3,
+      "status": "reported",
+      "sources": [
+        {
+          "url": "https://www.yna.co.kr/view/AKR20261224174600002",
+          "title": "4대 금융지주 내년 조직개편 화두는…포용금융·AI 보안 강화",
+          "press": "yna.co.kr",
+          "publishedOn": "2026-12-25"
+        },
+        {
+          "url": "https://www.yna.co.kr/view/AKR20261224150100002",
+          "title": "KB금융, 최고포용금융책임자 지정…정보보호 조직도 강화",
+          "press": "yna.co.kr",
+          "publishedOn": "2026-12-24"
+        }
+      ],
+      "recordedOn": "2026-12-25",
+      "eventDate": null,
+      "effectiveDate": null
+    },
+    {
+      "fact": "KB금융지주가 기존 3인 부문장 체제를 7개 사업부문총괄 체제로 개편하고 주요 성과관리 권한을 현업에 넘기는 분권경영에 착수했다.",
+      "before": "기존 3인 부문장 체제로 지주가 사업전략을 총괄 관리하던 구조였다.",
+      "meaning": "계열사와 일선 사업조직의 자율성과 책임경영이 강화되는 반면 리스크 관리의 통합성 유지 여부가 중요해진다.",
+      "next": "조직 슬림화 이후 신설 7개 사업부문의 의사결정 속도 및 계열사 간 협업 성과를 확인한다.",
+      "id": "e-21ea43c3d1e28d90",
+      "trendId": "other",
+      "trend": "기타",
+      "section": "은행",
+      "level": 3,
+      "status": "reported",
+      "sources": [
+        {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451278",
+          "title": "이재근, KB금융 3인 부문장 체제 깼다…현업에 힘 싣는 분권경영 시동",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-24"
+        }
+      ],
+      "recordedOn": "2026-12-25",
+      "eventDate": null,
+      "effectiveDate": null
     }
   ]
 }

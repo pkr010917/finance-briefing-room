@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026.12.24",
+  "lastUpdated": "2026.12.25",
   "trends": [
     {
       "category": "금리·정책",
@@ -1061,6 +1061,27 @@
       "query": "금융사고 내부통제",
       "articles": [
         {
+          "url": "https://www.yna.co.kr/view/AKR20261224131100002",
+          "title": "우리은행, 베트남 현지법인서 10억원대 금융사고",
+          "press": "yna.co.kr",
+          "publishedOn": "2026-12-24",
+          "date": "2026-12-25"
+        },
+        {
+          "url": "https://www.yna.co.kr/view/AKR20261224150100002",
+          "title": "KB금융, 최고포용금융책임자 지정…정보보호 조직도 강화",
+          "press": "yna.co.kr",
+          "publishedOn": "2026-12-24",
+          "date": "2026-12-25"
+        },
+        {
+          "url": "https://www.yna.co.kr/view/AKR20261224174600002",
+          "title": "4대 금융지주 내년 조직개편 화두는…포용금융·AI 보안 강화",
+          "press": "yna.co.kr",
+          "publishedOn": "2026-12-25",
+          "date": "2026-12-25"
+        },
+        {
           "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4450794",
           "title": "정태영 현대카드 부회장, 해킹 사고 사과…\"여전히 부족했다\"",
           "press": "news.einfomax.co.kr",
@@ -1163,30 +1184,19 @@
           "press": "mt.co.kr",
           "url": "https://www.mt.co.kr/finance/2026/10/05/2026100216555425325",
           "date": "2026-10-05"
-        },
-        {
-          "title": "과기정통부, 금융권 해킹사고에 사이버위협 대응 강화",
-          "press": "news.einfomax.co.kr",
-          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4437730",
-          "date": "2026-10-05"
-        },
-        {
-          "title": "5대 은행, 보안에 순익의 1%만 투자",
-          "press": "hankyung.com",
-          "url": "https://www.hankyung.com/article/2026100427041",
-          "date": "2026-10-05"
-        },
-        {
-          "title": "5대 은행장 연말 '물갈이' 현실화하나…'친소 배제'에 연임 셈법 복잡",
-          "press": "mt.co.kr",
-          "url": "https://www.mt.co.kr/finance/2026/10/05/2026100215065869551",
-          "date": "2026-10-05"
         }
       ],
       "id": "t-48fb6b963152fe06"
     }
   ],
   "unclassified": [
+    {
+      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451278",
+      "title": "이재근, KB금융 3인 부문장 체제 깼다…현업에 힘 싣는 분권경영 시동",
+      "press": "news.einfomax.co.kr",
+      "publishedOn": "2026-12-24",
+      "date": "2026-12-25"
+    },
     {
       "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451182",
       "title": "한병도 \"한은법 개정 착수…국힘, 법안 처리에 협력하길\"",
@@ -1667,12 +1677,6 @@
       "title": "기업 달러 순매도 1년새 4배…'수출 뭉칫돈'에 달러-원 연저점",
       "press": "einfomax.co.kr",
       "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4431536",
-      "date": "2026-08-25"
-    },
-    {
-      "title": "[외환-마감] 네고·역외 매도에 또 연저점…4.10원↓",
-      "press": "einfomax.co.kr",
-      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4431537",
       "date": "2026-08-25"
     }
   ],
