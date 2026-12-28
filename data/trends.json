@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026.12.25",
+  "lastUpdated": "2026.12.28",
   "trends": [
     {
       "category": "금리·정책",
@@ -402,6 +402,13 @@
       "desc": "금융그룹들이 단순 챗봇을 넘어 업무 방식·고객 접점·인력 구조까지 AI 중심으로 다시 짜는 흐름입니다. 계기는 금융당국의 망분리 규제 완화로, 클라우드와 생성형 AI를 은행 내부 업무에 쓸 수 있는 길이 열리면서 5대 금융그룹의 경쟁이 본격화됐습니다. 농협은행의 '에이전틱 AI 뱅크' 선언, KB금융의 '전 직원 AI 인재화'처럼 그룹 차원의 전환 전략이 잇따르고, AI가 스스로 업무를 처리하는 '에이전틱' 단계로 진화하는 것이 다음 승부처입니다. 이 트렌드는 점포 축소·인력 구조 재편과 맞물려 있어 금융권 취업 시장에도 직접적인 영향을 줍니다. AI 투자가 실제 비용 절감과 수익으로 이어지는지, 아니면 구호에 그치는지가 장기적인 판별 기준입니다.",
       "articles": [
         {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451452",
+          "title": "금융보안원, AI 보안위협 대응 강화…침해사고 조사 조직 두 배로",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-28",
+          "date": "2026-12-28"
+        },
+        {
           "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4450562",
           "title": "메리츠증권, 'AI 해킹'대비 해외 IP 접속 일시차단…업계 선제 대응 확산",
           "press": "news.einfomax.co.kr",
@@ -514,12 +521,6 @@
           "title": "구직 청년 64% \"희망 직무 5년 내 AI로 대체·축소될 것\"",
           "press": "yna.co.kr",
           "url": "https://www.yna.co.kr/view/AKR20260817033400003",
-          "date": "2026-08-18"
-        },
-        {
-          "title": "무디스, 韓성장률 3.5%로 '깜짝' 상향…대체 메모리기업 제한적",
-          "press": "yna.co.kr",
-          "url": "https://www.yna.co.kr/view/AKR20260817048700002",
           "date": "2026-08-18"
         }
       ],
@@ -797,6 +798,13 @@
       "desc": "'돈이 부동산이 아니라 산업으로 흐르게 하자'는 정부 정책 기조 아래, 5대 금융지주가 2030년까지 생산적·포용금융에 총 508조 원을 투입하기로 약속한 흐름입니다. 은행 자산의 중심을 가계·부동산 대출에서 기업금융·모험자본으로 옮기라는 요구로, 가계대출 총량규제와 동전의 양면을 이룹니다. 각 지주는 반도체·AI·이차전지 같은 전략 산업 지원과 벤처 투자 확대를 앞다퉈 발표하고 있으며, 집행 실적이 분기마다 공개되는 것이 특징입니다. 관전 포인트는 구호에 그치지 않고 실제 자금이 산업으로 도는지(집행률), 그리고 주주환원 확대와 동시에 이만한 자금을 풀 수 있는지(자본 여력)입니다. 은행의 사회적 역할과 수익성 사이의 줄다리기를 가장 잘 보여주는 트렌드입니다.",
       "articles": [
         {
+          "url": "https://www.yna.co.kr/view/AKR20261228059200002",
+          "title": "하나금융, 올해 생산적금융 36조7천억원 공급…목표액 2배",
+          "press": "yna.co.kr",
+          "publishedOn": "2026-12-28",
+          "date": "2026-12-28"
+        },
+        {
           "url": "https://www.yna.co.kr/view/AKR20261224057100001",
           "title": "워크아웃 제도 4년 더 연장…기업구조조정 촉진법 국무회의 통과",
           "press": "yna.co.kr",
@@ -910,12 +918,6 @@
           "press": "yna.co.kr",
           "url": "https://www.yna.co.kr/view/AKR20260824145900002",
           "date": "2026-08-25"
-        },
-        {
-          "title": "국민연금 책임투자 강화…대체투자에도 ESG 원칙 적용한다",
-          "press": "yna.co.kr",
-          "url": "https://www.yna.co.kr/view/AKR20260820170200530",
-          "date": "2026-08-21"
         }
       ],
       "query": "생산적 금융 금융지주",
@@ -1190,6 +1192,20 @@
     }
   ],
   "unclassified": [
+    {
+      "url": "https://www.mt.co.kr/finance/2026/12/28/2026122810133136334",
+      "title": "금감원 수석부원장에 안창국...자본시장 부원장 서재완 임명",
+      "press": "mt.co.kr",
+      "publishedOn": "2026-12-28",
+      "date": "2026-12-28"
+    },
+    {
+      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451454",
+      "title": "금감원 신임 수석부원장에 안창국 전 금융위 상임위원(종합)",
+      "press": "news.einfomax.co.kr",
+      "publishedOn": "2026-12-28",
+      "date": "2026-12-28"
+    },
     {
       "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451278",
       "title": "이재근, KB금융 3인 부문장 체제 깼다…현업에 힘 싣는 분권경영 시동",
@@ -1666,18 +1682,6 @@
       "press": "einfomax.co.kr",
       "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4432102",
       "date": "2026-08-27"
-    },
-    {
-      "title": "한은 총재 \"통화정책 선제적 대응에 원화 추가 강세 여지\"",
-      "press": "yna.co.kr",
-      "url": "https://www.yna.co.kr/view/AKR20260827088800002",
-      "date": "2026-08-27"
-    },
-    {
-      "title": "기업 달러 순매도 1년새 4배…'수출 뭉칫돈'에 달러-원 연저점",
-      "press": "einfomax.co.kr",
-      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4431536",
-      "date": "2026-08-25"
     }
   ],
   "lastDiscoveryAt": "2026-12-24T11:06:56.156692+09:00"

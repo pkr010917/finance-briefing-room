@@ -271,6 +271,81 @@
       "recordedOn": "2026-12-25",
       "eventDate": null,
       "effectiveDate": null
+    },
+    {
+      "fact": "금융보안원이 AI 악용 금융 침해사고 급증에 대응해 침해사고 조사 조직을 두 배로 늘리고 모의해킹 전담 부서를 격상하는 등 사이버대응본부를 2개 본부 체제로 확대 개편했다.",
+      "before": "기존에는 사이버대응본부 단일 본부 체제로 운영되며 모의해킹 전담 조직이 부서 단위 미만이었음.",
+      "meaning": "금융권 전반에 AI 악용 사이버 위협 점검 강도가 높아지고 은행의 IT 내부통제 및 침해사고 대응 평가 기준이 대폭 강화될 수 있다.",
+      "next": "은행권의 자체 모의해킹 훈련 주기 단축 및 금융보안평가본부의 세부 점검 일정.",
+      "id": "e-42728312d29f7409",
+      "trendId": "t-d1fbdd02bb7f4a7c",
+      "trend": "AI 대전환 (AX)",
+      "section": "정책",
+      "level": 3,
+      "status": "reported",
+      "sources": [
+        {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451452",
+          "title": "금융보안원, AI 보안위협 대응 강화…침해사고 조사 조직 두 배로",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-28"
+        }
+      ],
+      "recordedOn": "2026-12-28",
+      "eventDate": null,
+      "effectiveDate": null
+    },
+    {
+      "fact": "하나금융그룹이 올해 말까지 총 36조7천억원 규모의 생산적 금융을 공급할 전망이라고 밝히며 당초 목표액 대비 2배 수준을 달성했다.",
+      "before": "이전 상태 미확인",
+      "meaning": "금융당국의 실물경제 지원 기조에 맞춰 대규모 기업·생산적 부문 지원을 이행했으나, 공급 자산의 향후 건전성 사후관리 중요성이 커진다.",
+      "next": "2027년도 생산적 금융 공급 목표치 및 중기 연체율 추이.",
+      "id": "e-58c3d08c8e73b4b7",
+      "trendId": "t-0cb6eb0ab60da94d",
+      "trend": "생산적 금융 508조",
+      "section": "은행",
+      "level": 3,
+      "status": "reported",
+      "sources": [
+        {
+          "url": "https://www.yna.co.kr/view/AKR20261228059200002",
+          "title": "하나금융, 올해 생산적금융 36조7천억원 공급…목표액 2배",
+          "press": "yna.co.kr",
+          "publishedOn": "2026-12-28"
+        }
+      ],
+      "recordedOn": "2026-12-28",
+      "eventDate": null,
+      "effectiveDate": null
+    },
+    {
+      "fact": "금융위원회는 임시회의를 열고 임기가 만료된 이세훈 전 수석부원장의 후임으로 안창국 전 금융위 상임위원을 임기 3년의 금감원 신임 수석부원장으로 임명했다.",
+      "before": "이세훈 전 수석부원장이 재직 중이었으나 지난 25일 임기가 만료됨.",
+      "meaning": "금감원 2인자 지휘라인 교체에 따라 향후 은행권 감독 및 자본규제, 내부통제 관련 정책 검사 기조의 세부 방향성이 조율될 수 있다.",
+      "next": "신임 수석부원장 취임 후 발표될 2027년도 금융감독원 중점 검사 방향.",
+      "id": "e-d1ba99d8c8582363",
+      "trendId": "other",
+      "trend": "기타",
+      "section": "정책",
+      "level": 3,
+      "status": "reported",
+      "sources": [
+        {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451454",
+          "title": "금감원 신임 수석부원장에 안창국 전 금융위 상임위원(종합)",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-28"
+        },
+        {
+          "url": "https://www.mt.co.kr/finance/2026/12/28/2026122810133136334",
+          "title": "금감원 수석부원장에 안창국...자본시장 부원장 서재완 임명",
+          "press": "mt.co.kr",
+          "publishedOn": "2026-12-28"
+        }
+      ],
+      "recordedOn": "2026-12-28",
+      "eventDate": null,
+      "effectiveDate": null
     }
   ]
 }
