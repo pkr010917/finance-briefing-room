@@ -1,8 +1,10 @@
 {
-  "lastUpdated": "2026.12.28",
+  "lastUpdated": "2026.12.29",
   "failedSources": [
+    "금융투자협회 2쪽",
     "금융투자협회 상세",
-    "우리은행"
+    "우리은행",
+    "잡알리오"
   ],
   "jobs": [
     {
@@ -28,12 +30,12 @@
       "deadline": "2027-01-03",
       "url": "https://with.nonghyup.com/jbnf/jbnfDtl.do?jbnfSqno=91651",
       "source": "농협은행",
-      "note": "2~3학년 조건 확인",
+      "note": "학년·재학 요건 확인",
       "activity": true,
       "local": false,
       "found": "2026-12-17",
       "posted": null,
-      "verifiedOn": "2026-12-28"
+      "verifiedOn": "2026-12-29"
     },
     {
       "company": "메리츠대체투자운용",
@@ -57,13 +59,28 @@
       "start": "2026-12-22",
       "deadline": "2027-01-04",
       "posted": null,
-      "verifiedOn": "2026-12-28",
+      "verifiedOn": "2026-12-29",
       "url": "https://linkareer.com/activity/373003",
       "source": "링커리어",
       "note": "졸업·학적 요건 확인",
       "activity": false,
       "local": false,
       "found": "2026-12-24"
+    },
+    {
+      "company": "수협은행",
+      "title": "[수협은행] 신입행원 채용공고",
+      "group": "은행",
+      "start": "2026-12-28",
+      "deadline": "2027-01-06",
+      "posted": null,
+      "verifiedOn": "2026-12-29",
+      "url": "https://linkareer.com/activity/373946",
+      "source": "링커리어",
+      "note": "학력 제한 없음",
+      "activity": false,
+      "local": false,
+      "found": "2026-12-29"
     },
     {
       "company": "(주)신한은행",
@@ -87,7 +104,7 @@
       "start": "2026-12-29",
       "deadline": "2027-01-07",
       "posted": null,
-      "verifiedOn": "2026-12-28",
+      "verifiedOn": "2026-12-29",
       "url": "https://linkareer.com/activity/373096",
       "source": "링커리어",
       "note": "학력 제한 없음",
@@ -111,13 +128,43 @@
       "found": "2026-12-28"
     },
     {
+      "company": "하나자산운용",
+      "title": "[하나자산운용] 펀드오퍼레이션(운용지원) 채용 (인턴, 육아휴직 대체)",
+      "group": "기타",
+      "start": "2026-12-28",
+      "deadline": "2027-01-10",
+      "posted": null,
+      "verifiedOn": "2026-12-29",
+      "url": "https://www.kofia.or.kr/brd/m_96/view.do?seq=43716",
+      "source": "금융투자협회",
+      "note": "",
+      "activity": false,
+      "local": false,
+      "found": "2026-12-29"
+    },
+    {
+      "company": "유안타증권",
+      "title": "[유안타증권] 신탁솔루션팀 신입/경력직원 채용(~1/12)",
+      "group": "증권",
+      "start": "2026-12-28",
+      "deadline": "2027-01-12",
+      "posted": null,
+      "verifiedOn": "2026-12-29",
+      "url": "https://www.kofia.or.kr/brd/m_96/view.do?seq=43713",
+      "source": "금융투자협회",
+      "note": "",
+      "activity": false,
+      "local": false,
+      "found": "2026-12-29"
+    },
+    {
       "company": "메리츠증권",
       "title": "[메리츠증권] 트레이딩본부 채용(신입/경력)",
       "group": "증권",
       "start": "2026-12-24",
       "deadline": "2027-01-13",
       "posted": null,
-      "verifiedOn": "2026-12-28",
+      "verifiedOn": "2026-12-29",
       "url": "https://linkareer.com/activity/373500",
       "source": "링커리어",
       "note": "졸업·학적 요건 확인",

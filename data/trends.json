@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026.12.28",
+  "lastUpdated": "2026.12.29",
   "trends": [
     {
       "category": "금리·정책",
@@ -402,6 +402,20 @@
       "desc": "금융그룹들이 단순 챗봇을 넘어 업무 방식·고객 접점·인력 구조까지 AI 중심으로 다시 짜는 흐름입니다. 계기는 금융당국의 망분리 규제 완화로, 클라우드와 생성형 AI를 은행 내부 업무에 쓸 수 있는 길이 열리면서 5대 금융그룹의 경쟁이 본격화됐습니다. 농협은행의 '에이전틱 AI 뱅크' 선언, KB금융의 '전 직원 AI 인재화'처럼 그룹 차원의 전환 전략이 잇따르고, AI가 스스로 업무를 처리하는 '에이전틱' 단계로 진화하는 것이 다음 승부처입니다. 이 트렌드는 점포 축소·인력 구조 재편과 맞물려 있어 금융권 취업 시장에도 직접적인 영향을 줍니다. AI 투자가 실제 비용 절감과 수익으로 이어지는지, 아니면 구호에 그치는지가 장기적인 판별 기준입니다.",
       "articles": [
         {
+          "url": "https://www.mt.co.kr/finance/2026/12/29/2026122911172854170",
+          "title": "AI해킹에 52개 금융사 뭉쳤다..'해킹 정보 실시간 공유' 플랫폼 가동",
+          "press": "mt.co.kr",
+          "publishedOn": "2026-12-29",
+          "date": "2026-12-29"
+        },
+        {
+          "url": "https://www.yna.co.kr/view/AKR20261229083500002",
+          "title": "금융사 한곳서 탐지한 해킹정보, 전 금융권 실시간 공유",
+          "press": "yna.co.kr",
+          "publishedOn": "2026-12-29",
+          "date": "2026-12-29"
+        },
+        {
           "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451452",
           "title": "금융보안원, AI 보안위협 대응 강화…침해사고 조사 조직 두 배로",
           "press": "news.einfomax.co.kr",
@@ -510,18 +524,6 @@
           "press": "hankyung.com",
           "url": "https://www.hankyung.com/article/2026081878171",
           "date": "2026-08-19"
-        },
-        {
-          "title": "SK하이닉스 5일째↑…앤트로픽 호실적에 상장 시초가 '170달러' 넘겨",
-          "press": "news.einfomax.co.kr",
-          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4430402",
-          "date": "2026-08-18"
-        },
-        {
-          "title": "구직 청년 64% \"희망 직무 5년 내 AI로 대체·축소될 것\"",
-          "press": "yna.co.kr",
-          "url": "https://www.yna.co.kr/view/AKR20260817033400003",
-          "date": "2026-08-18"
         }
       ],
       "query": "은행 AI 전환 에이전틱",
@@ -798,6 +800,20 @@
       "desc": "'돈이 부동산이 아니라 산업으로 흐르게 하자'는 정부 정책 기조 아래, 5대 금융지주가 2030년까지 생산적·포용금융에 총 508조 원을 투입하기로 약속한 흐름입니다. 은행 자산의 중심을 가계·부동산 대출에서 기업금융·모험자본으로 옮기라는 요구로, 가계대출 총량규제와 동전의 양면을 이룹니다. 각 지주는 반도체·AI·이차전지 같은 전략 산업 지원과 벤처 투자 확대를 앞다퉈 발표하고 있으며, 집행 실적이 분기마다 공개되는 것이 특징입니다. 관전 포인트는 구호에 그치지 않고 실제 자금이 산업으로 도는지(집행률), 그리고 주주환원 확대와 동시에 이만한 자금을 풀 수 있는지(자본 여력)입니다. 은행의 사회적 역할과 수익성 사이의 줄다리기를 가장 잘 보여주는 트렌드입니다.",
       "articles": [
         {
+          "url": "https://www.mt.co.kr/politics/2026/12/29/2026122911050267581",
+          "title": "李대통령 \"부동산 투기 핵심은 금융\"…부동산-中企 지원 금융 '차등화' 주문",
+          "press": "mt.co.kr",
+          "publishedOn": "2026-12-29",
+          "date": "2026-12-29"
+        },
+        {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451685",
+          "title": "李대통령, 부동산 쏠림 금융에 제동…\"생산적 영역 금융지원 더 중요\"",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-29",
+          "date": "2026-12-29"
+        },
+        {
           "url": "https://www.yna.co.kr/view/AKR20261228059200002",
           "title": "하나금융, 올해 생산적금융 36조7천억원 공급…목표액 2배",
           "press": "yna.co.kr",
@@ -906,18 +922,6 @@
           "press": "einfomax.co.kr",
           "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4431761",
           "date": "2026-08-26"
-        },
-        {
-          "title": "'실집행 0원에도 하나 더'…정부, '4000억' 주택전용 앵커리츠로 1만가구 착공 지원",
-          "press": "mt.co.kr",
-          "url": "https://www.mt.co.kr/estate/2026/08/25/2026082411234348781",
-          "date": "2026-08-25"
-        },
-        {
-          "title": "내년 '800조+α' 슈퍼예산…반도체발 국세수입 600조 넘을 듯",
-          "press": "yna.co.kr",
-          "url": "https://www.yna.co.kr/view/AKR20260824145900002",
-          "date": "2026-08-25"
         }
       ],
       "query": "생산적 금융 금융지주",
@@ -1192,6 +1196,48 @@
     }
   ],
   "unclassified": [
+    {
+      "url": "https://www.mt.co.kr/finance/2026/12/29/2026122911270910167",
+      "title": "블록체인 망분리 규제 특례 적용..혁신금융 개발 가능해진다",
+      "press": "mt.co.kr",
+      "publishedOn": "2026-12-29",
+      "date": "2026-12-29"
+    },
+    {
+      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451692",
+      "title": "금융사 블록체인 활용도 높인다…금융위, 망 분리 예외 추진",
+      "press": "news.einfomax.co.kr",
+      "publishedOn": "2026-12-29",
+      "date": "2026-12-29"
+    },
+    {
+      "url": "https://www.yna.co.kr/view/AKR20261229082400002",
+      "title": "금융사 송금·결제에 블록체인 활용한다…망분리 규제 예외 추진",
+      "press": "yna.co.kr",
+      "publishedOn": "2026-12-29",
+      "date": "2026-12-29"
+    },
+    {
+      "url": "https://www.mt.co.kr/finance/2026/12/29/2026122909573035204",
+      "title": "주거용 PF대출 15.2조 신규공급..연체율 4.58%로 상승세",
+      "press": "mt.co.kr",
+      "publishedOn": "2026-12-29",
+      "date": "2026-12-29"
+    },
+    {
+      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451690",
+      "title": "PF 사업장에 60.2조 신규자금 유입 …주택공급 '속도'",
+      "press": "news.einfomax.co.kr",
+      "publishedOn": "2026-12-29",
+      "date": "2026-12-29"
+    },
+    {
+      "url": "https://www.yna.co.kr/view/AKR20261229083200002",
+      "title": "부동산 PF 규제완화 내년 6월까지 연장…신규 자금 공급 지원",
+      "press": "yna.co.kr",
+      "publishedOn": "2026-12-29",
+      "date": "2026-12-29"
+    },
     {
       "url": "https://www.mt.co.kr/finance/2026/12/28/2026122810133136334",
       "title": "금감원 수석부원장에 안창국...자본시장 부원장 서재완 임명",
@@ -1646,42 +1692,6 @@
       "press": "mt.co.kr",
       "url": "https://www.mt.co.kr/politics/2026/08/24/2026082319433271051",
       "date": "2026-08-24"
-    },
-    {
-      "title": "김민석 1주택 종부세 거주 기준 제외를",
-      "press": "mt.co.kr",
-      "url": "https://www.mt.co.kr/politics/2026/08/24/2026082319432021402",
-      "date": "2026-08-24"
-    },
-    {
-      "title": "'비거주 1주택' 종부세 낮추고 양도세 예외 넓힌다",
-      "press": "einfomax.co.kr",
-      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4431376",
-      "date": "2026-08-24"
-    },
-    {
-      "title": "[외환] 워시 잭슨홀 연설 경계감 속 보합권",
-      "press": "news.einfomax.co.kr",
-      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4432384",
-      "date": "2026-08-28"
-    },
-    {
-      "title": "7월 거주자외화예금 1천283억弗·150억↑…'달러 저가매수'에 역대 최고",
-      "press": "news.einfomax.co.kr",
-      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4432408",
-      "date": "2026-08-28"
-    },
-    {
-      "title": "[외환] 네고 우위에 1년 만 저점 경신…2.70원↓",
-      "press": "news.einfomax.co.kr",
-      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4432401",
-      "date": "2026-08-28"
-    },
-    {
-      "title": "신현송 \"금융취약지수 46.5 수준…9월엔 장기평균 웃돌 것\"",
-      "press": "einfomax.co.kr",
-      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4432102",
-      "date": "2026-08-27"
     }
   ],
   "lastDiscoveryAt": "2026-12-24T11:06:56.156692+09:00"

@@ -346,6 +346,134 @@
       "recordedOn": "2026-12-28",
       "eventDate": null,
       "effectiveDate": null
+    },
+    {
+      "fact": "정부가 부동산 투자 대출과 중소·벤처기업 대상 생산적 부문 금융지원의 차등화를 주문하며 금융제도 개선을 요구했다.",
+      "before": "이전 상태 미확인",
+      "meaning": "부동산 담보 위주의 가계·기업대출 취급 규제가 강화되고 생산적 기업대출에 인센티브가 주어질 가능성이 높다.",
+      "next": "금융위원회의 부동산 및 기업대출 차등 규제 세부 가이드라인 마련 여부.",
+      "id": "e-33d74f21896f64ac",
+      "trendId": "t-0cb6eb0ab60da94d",
+      "trend": "생산적 금융 508조",
+      "section": "정책",
+      "level": 3,
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451685",
+          "title": "李대통령, 부동산 쏠림 금융에 제동…\"생산적 영역 금융지원 더 중요\"",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-29"
+        },
+        {
+          "url": "https://www.mt.co.kr/politics/2026/12/29/2026122911050267581",
+          "title": "李대통령 \"부동산 투기 핵심은 금융\"…부동산-中企 지원 금융 '차등화' 주문",
+          "press": "mt.co.kr",
+          "publishedOn": "2026-12-29"
+        }
+      ],
+      "recordedOn": "2026-12-29",
+      "eventDate": null,
+      "effectiveDate": null
+    },
+    {
+      "fact": "금융당국이 부동산 PF 정리와 자금 공급 지원을 위해 올해 말 종료 예정이던 한시적 금융규제 완화 조치를 내년 6월까지 연장했다.",
+      "before": "2026년 말 한시적 금융규제 완화 조치가 종료될 예정이었다.",
+      "meaning": "PF 부실 충격을 이연하고 3분기 15.2조원 규모 주거용 PF 공급 등 정상화 지원을 지속하려는 조치다.",
+      "next": "2027년 상반기 부동산 PF 사업장 연체율 안정화 여부.",
+      "id": "e-623e38356c4ccd6e",
+      "trendId": "other",
+      "trend": "기타",
+      "section": "정책",
+      "level": 3,
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://www.yna.co.kr/view/AKR20261229083200002",
+          "title": "부동산 PF 규제완화 내년 6월까지 연장…신규 자금 공급 지원",
+          "press": "yna.co.kr",
+          "publishedOn": "2026-12-29"
+        },
+        {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451690",
+          "title": "PF 사업장에 60.2조 신규자금 유입 …주택공급 '속도'",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-29"
+        },
+        {
+          "url": "https://www.mt.co.kr/finance/2026/12/29/2026122909573035204",
+          "title": "주거용 PF대출 15.2조 신규공급..연체율 4.58%로 상승세",
+          "press": "mt.co.kr",
+          "publishedOn": "2026-12-29"
+        }
+      ],
+      "recordedOn": "2026-12-29",
+      "eventDate": null,
+      "effectiveDate": null
+    },
+    {
+      "fact": "금융위원회가 금융회사의 블록체인 기반 송금·결제 테스트 지원을 위해 혁신금융서비스 지정을 통한 망분리 규제 특례를 추진한다.",
+      "before": "전자금융감독규정상 물리적 망분리 규제로 블록체인 등 외부망 연계 서비스 테스트가 제한되었다.",
+      "meaning": "은행의 분산원장 활용 지급결제 혁신이 가능해지나 스테이블코인 서비스는 대상에서 제외된다.",
+      "next": "내년 혁신금융서비스 지정 심사 일정 및 세부 보안 기준 수립 여부.",
+      "id": "e-918cc66a5a7359f4",
+      "trendId": "other",
+      "trend": "기타",
+      "section": "정책",
+      "level": 3,
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://www.yna.co.kr/view/AKR20261229082400002",
+          "title": "금융사 송금·결제에 블록체인 활용한다…망분리 규제 예외 추진",
+          "press": "yna.co.kr",
+          "publishedOn": "2026-12-29"
+        },
+        {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451692",
+          "title": "금융사 블록체인 활용도 높인다…금융위, 망 분리 예외 추진",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-29"
+        },
+        {
+          "url": "https://www.mt.co.kr/finance/2026/12/29/2026122911270910167",
+          "title": "블록체인 망분리 규제 특례 적용..혁신금융 개발 가능해진다",
+          "press": "mt.co.kr",
+          "publishedOn": "2026-12-29"
+        }
+      ],
+      "recordedOn": "2026-12-29",
+      "eventDate": null,
+      "effectiveDate": null
+    },
+    {
+      "fact": "금융감독원이 52개 금융사와 함께 자체 탐지한 침해위협 의심정보를 실시간 공유하는 '위협정보 공유 플랫폼'을 시범운영한다.",
+      "before": "금감원이 수집한 사이버 침해 정보를 개별 금융회사에 하향식으로 전파하는 방식이었다.",
+      "meaning": "AI 기반 해킹 위협에 금융권 전체가 양방향 실시간 공조로 방어 효율성을 높이게 된다.",
+      "next": "30일 시범운영 개시 이후 탐지 정보 공유 건수와 전면 도입 시기.",
+      "id": "e-5bfe4a8778cbdede",
+      "trendId": "t-d1fbdd02bb7f4a7c",
+      "trend": "AI 대전환 (AX)",
+      "section": "정책",
+      "level": 3,
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://www.yna.co.kr/view/AKR20261229083500002",
+          "title": "금융사 한곳서 탐지한 해킹정보, 전 금융권 실시간 공유",
+          "press": "yna.co.kr",
+          "publishedOn": "2026-12-29"
+        },
+        {
+          "url": "https://www.mt.co.kr/finance/2026/12/29/2026122911172854170",
+          "title": "AI해킹에 52개 금융사 뭉쳤다..'해킹 정보 실시간 공유' 플랫폼 가동",
+          "press": "mt.co.kr",
+          "publishedOn": "2026-12-29"
+        }
+      ],
+      "recordedOn": "2026-12-29",
+      "eventDate": null,
+      "effectiveDate": null
     }
   ]
 }
