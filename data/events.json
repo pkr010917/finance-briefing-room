@@ -474,6 +474,58 @@
       "recordedOn": "2026-12-29",
       "eventDate": null,
       "effectiveDate": null
+    },
+    {
+      "fact": "금융위원회가 민관합동 금융권 AX 추진단 1차 회의를 열고 내년 1분기부터 위험도가 낮은 일반상거래 결제 분야부터 AI 에이전트 활용 가능성을 단계적으로 실증한다고 발표했다.",
+      "before": "이전 상태 미확인",
+      "meaning": "AI가 스스로 판단해 거래를 대행하는 에이전트 기술이 금융 결제 인프라에 제도적으로 편입되기 시작함을 의미하며, 결제 주도권을 둘러싼 은행과 테크기업 간 합종연횡이 본격화될 수 있다.",
+      "next": "2027년 1분기 착수될 AI 에이전트 세부 실증 계획과 결제 승인 확인 절차 규정의 구체화 여부.",
+      "id": "e-fa0a0e34503bd37c",
+      "trendId": "t-d1fbdd02bb7f4a7c",
+      "trend": "AI 대전환 (AX)",
+      "section": "정책",
+      "level": 3,
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451849",
+          "title": "AI 에이전트로 일반상거래 결제한다…금융위, 단계적 실증 추진",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-30"
+        },
+        {
+          "url": "https://www.mt.co.kr/finance/2026/12/30/2026123009380177353",
+          "title": "쇼핑은 '피클'이, 결제는 '은행 AI'가…빅테크·금융권 합종연횡 예고",
+          "press": "mt.co.kr",
+          "publishedOn": "2026-12-30"
+        }
+      ],
+      "recordedOn": "2026-12-30",
+      "eventDate": null,
+      "effectiveDate": null
+    },
+    {
+      "fact": "외환당국이 내년 1월 4일부터 달러-원 시장 선도은행 선정 시 시간대별 거래량 가중치를 조정하여 런던픽싱과 뉴욕마감 등 심야 야간 시간대 실거래 확대를 유도한다.",
+      "before": "이전 상태 미확인",
+      "meaning": "야간거래 비중이 전체의 4분의 1로 확대된 상황에서 시중은행 외환 딜링룸의 심야 커버리지 역량과 24시간 거래 대응 체계가 선도은행 유지의 핵심 변수로 작용하게 된다.",
+      "next": "1월 4일 개편 시행 후 심야 시간대 호가 스프레드 안정화 및 주요 은행의 야간 데스크 운용 실적.",
+      "id": "e-bbf3238768ec631e",
+      "trendId": "other",
+      "trend": "기타",
+      "section": "정책",
+      "level": 3,
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451874",
+          "title": "달러-원 선도은행 평가 개편…\"런던픽싱·뉴욕마감 때 활기 기대\"",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-30"
+        }
+      ],
+      "recordedOn": "2026-12-30",
+      "eventDate": null,
+      "effectiveDate": null
     }
   ]
 }

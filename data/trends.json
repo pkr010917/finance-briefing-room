@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026.12.29",
+  "lastUpdated": "2026.12.30",
   "trends": [
     {
       "category": "금리·정책",
@@ -402,6 +402,20 @@
       "desc": "금융그룹들이 단순 챗봇을 넘어 업무 방식·고객 접점·인력 구조까지 AI 중심으로 다시 짜는 흐름입니다. 계기는 금융당국의 망분리 규제 완화로, 클라우드와 생성형 AI를 은행 내부 업무에 쓸 수 있는 길이 열리면서 5대 금융그룹의 경쟁이 본격화됐습니다. 농협은행의 '에이전틱 AI 뱅크' 선언, KB금융의 '전 직원 AI 인재화'처럼 그룹 차원의 전환 전략이 잇따르고, AI가 스스로 업무를 처리하는 '에이전틱' 단계로 진화하는 것이 다음 승부처입니다. 이 트렌드는 점포 축소·인력 구조 재편과 맞물려 있어 금융권 취업 시장에도 직접적인 영향을 줍니다. AI 투자가 실제 비용 절감과 수익으로 이어지는지, 아니면 구호에 그치는지가 장기적인 판별 기준입니다.",
       "articles": [
         {
+          "url": "https://www.mt.co.kr/finance/2026/12/30/2026123009380177353",
+          "title": "쇼핑은 '피클'이, 결제는 '은행 AI'가…빅테크·금융권 합종연횡 예고",
+          "press": "mt.co.kr",
+          "publishedOn": "2026-12-30",
+          "date": "2026-12-30"
+        },
+        {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451849",
+          "title": "AI 에이전트로 일반상거래 결제한다…금융위, 단계적 실증 추진",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-30",
+          "date": "2026-12-30"
+        },
+        {
           "url": "https://www.mt.co.kr/finance/2026/12/29/2026122911172854170",
           "title": "AI해킹에 52개 금융사 뭉쳤다..'해킹 정보 실시간 공유' 플랫폼 가동",
           "press": "mt.co.kr",
@@ -512,18 +526,6 @@
           "press": "yna.co.kr",
           "url": "https://www.yna.co.kr/view/AKR20260827076100008",
           "date": "2026-08-27"
-        },
-        {
-          "title": "금리인상에 약해진 '엔비디아 효과'…삼전닉스 2·3%대 상승",
-          "press": "mt.co.kr",
-          "url": "https://www.mt.co.kr/stock/2026/08/27/2026082711374892576",
-          "date": "2026-08-27"
-        },
-        {
-          "title": "삼성 '모니모' 월 이용자 1000만명 돌파",
-          "press": "hankyung.com",
-          "url": "https://www.hankyung.com/article/2026081878171",
-          "date": "2026-08-19"
         }
       ],
       "query": "은행 AI 전환 에이전틱",
@@ -1197,6 +1199,13 @@
   ],
   "unclassified": [
     {
+      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451874",
+      "title": "달러-원 선도은행 평가 개편…\"런던픽싱·뉴욕마감 때 활기 기대\"",
+      "press": "news.einfomax.co.kr",
+      "publishedOn": "2026-12-30",
+      "date": "2026-12-30"
+    },
+    {
       "url": "https://www.mt.co.kr/finance/2026/12/29/2026122911270910167",
       "title": "블록체인 망분리 규제 특례 적용..혁신금융 개발 가능해진다",
       "press": "mt.co.kr",
@@ -1686,12 +1695,6 @@
       "press": "yna.co.kr",
       "url": "https://www.yna.co.kr/view/AKR20260817058751002",
       "date": "2026-08-18"
-    },
-    {
-      "title": "1주택 비거주 사유 폭넓게 인정 공감",
-      "press": "mt.co.kr",
-      "url": "https://www.mt.co.kr/politics/2026/08/24/2026082319433271051",
-      "date": "2026-08-24"
     }
   ],
   "lastDiscoveryAt": "2026-12-24T11:06:56.156692+09:00"
