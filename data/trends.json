@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026.12.30",
+  "lastUpdated": "2026.12.31",
   "trends": [
     {
       "category": "금리·정책",
@@ -140,6 +140,20 @@
       "desc": "한국 은행업의 전통적 수익 공식은 '주택담보대출로 돈을 버는 것'이었지만, 정부가 가계부채를 국가적 위험으로 보고 총량을 직접 관리하면서 이 공식이 근본부터 흔들리고 있습니다. 금융당국은 은행별 대출 증가 한도를 정해두고, 스트레스 DSR처럼 개인의 대출 한도를 조이는 규제를 단계적으로 강화해 왔습니다. 은행 입장에서는 가장 안전하고 확실한 성장 엔진이 막힌 것이라, 비이자이익 확대·글로벌 진출 같은 다른 트렌드들이 모두 이 규제에서 출발한다고 해도 과언이 아닙니다. 규제가 조여질 때마다 대출 수요가 저축은행·카드론 등 2금융권으로 옮겨가는 풍선효과가 반복되는 것도 구조적 특징입니다. 뉴스를 볼 때는 규제 강도(총량 목표·DSR 단계)의 변화, 은행별 대출 중단 여부, 풍선효과의 크기를 함께 보면 흐름이 잡힙니다.",
       "articles": [
         {
+          "url": "https://www.yna.co.kr/view/AKR20261231050051002",
+          "title": "새해 은행 대출 문턱 낮아진다…KB·하나 대출 제한 완화(종합)",
+          "press": "yna.co.kr",
+          "publishedOn": "2026-12-31",
+          "date": "2026-12-31"
+        },
+        {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4452081",
+          "title": "하나은행, 새해 신용대출 빗장 푼다…마통도 연봉까지",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-31",
+          "date": "2026-12-31"
+        },
+        {
           "title": "가계대출 총량목표 1.5%→3.0%로 완화…주택공급 대출은 별도 관리",
           "press": "news.einfomax.co.kr",
           "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4438301",
@@ -246,18 +260,6 @@
           "press": "yna.co.kr",
           "url": "https://www.yna.co.kr/view/AKR20260825152600003",
           "date": "2026-08-26"
-        },
-        {
-          "title": "이억원 '잔금대출 기준 분양가·감정가, 은행 자율적 판단'(종합)",
-          "press": "yna.co.kr",
-          "url": "https://www.yna.co.kr/view/AKR20260824139251002",
-          "date": "2026-08-25"
-        },
-        {
-          "title": "6월 서울 아파트값 한달새 2.5%↑…5년 만에 최대폭 상승",
-          "press": "yna.co.kr",
-          "url": "https://www.yna.co.kr/view/AKR20260821008500004",
-          "date": "2026-08-21"
         }
       ],
       "query": "가계대출 총량규제 스트레스 DSR",
@@ -270,6 +272,20 @@
       "summary": "'이자 장사' 탈피. 자산관리·외환에서 앞선 곳과 뒤처진 곳의 격차가 벌어진다",
       "desc": "한국 은행 수익의 대부분은 예금과 대출의 금리 차이에서 나오는 이자이익입니다. 문제는 이 구조가 금리 사이클에 실적이 통째로 흔들리는 데다, '이자 장사'라는 사회적 비판과 대출 총량규제까지 겹치면서 성장의 한계가 뚜렷해졌다는 점입니다. 그래서 은행들은 수수료·신탁·방카슈랑스·투자은행(IB) 같은 비이자 수익원을 키우는 동시에, 배달앱(신한 땡겨요)·알뜰폰(KB 리브모바일)처럼 은행답지 않은 신사업에도 뛰어들고 있습니다. 겉보기에 '은행이 저걸 왜 하지?' 싶은 뉴스는 대부분 이 트렌드의 연장선입니다. 관전 포인트는 실적 발표 때마다 비이자이익 비중이 실제로 늘고 있는지, 그리고 신사업이 미래 고객 접점 확보(플랫폼 전략)로 이어지는지입니다.",
       "articles": [
+        {
+          "url": "https://www.hankyung.com/article/202612313026i",
+          "title": "총자산 70조원 돌파한 수협은행…새해 화두는 '혁신과 확장'",
+          "press": "hankyung.com",
+          "publishedOn": "2026-12-31",
+          "date": "2026-12-31"
+        },
+        {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4452082",
+          "title": "[2027 신년사] 신학기 Sh수협은행장 \"비은행 확대해 종합금융그룹 도약\"",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-31",
+          "date": "2026-12-31"
+        },
         {
           "title": "카카오뱅크, 연말까지 해외계좌송금 수수료 면제",
           "press": "yna.co.kr",
@@ -376,18 +392,6 @@
           "title": "2분기 증시 '불장'에…증권사 순이익 5조 돌파, 또 역대 최대",
           "press": "yna.co.kr",
           "url": "https://www.yna.co.kr/view/AKR20260909180200002",
-          "date": "2026-09-10"
-        },
-        {
-          "title": "증권사 2분기 순익 5.2조원…상반기에 작년치 다 벌었다",
-          "press": "einfomax.co.kr",
-          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4434182",
-          "date": "2026-09-10"
-        },
-        {
-          "title": "[정원의 Why] 은행 넘보는 증권사",
-          "press": "einfomax.co.kr",
-          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4434191",
           "date": "2026-09-10"
         }
       ],
@@ -1199,6 +1203,13 @@
   ],
   "unclassified": [
     {
+      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4452062",
+      "title": "달러-원 선도은행 평가 산식도 손질…야간 시장조성 인센티브 추가",
+      "press": "news.einfomax.co.kr",
+      "publishedOn": "2026-12-31",
+      "date": "2026-12-31"
+    },
+    {
       "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4451874",
       "title": "달러-원 선도은행 평가 개편…\"런던픽싱·뉴욕마감 때 활기 기대\"",
       "press": "news.einfomax.co.kr",
@@ -1688,12 +1699,6 @@
       "title": "집중호우 이재민, 은행서 최대 5000만원 긴급생활자금 빌린다",
       "press": "hankyung.com",
       "url": "https://www.hankyung.com/article/202608175567i",
-      "date": "2026-08-18"
-    },
-    {
-      "title": "4대 은행, 폭우 피해 금융지원…구호 텐트·급식 차량도(종합)",
-      "press": "yna.co.kr",
-      "url": "https://www.yna.co.kr/view/AKR20260817058751002",
       "date": "2026-08-18"
     }
   ],

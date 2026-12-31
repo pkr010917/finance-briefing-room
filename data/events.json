@@ -526,6 +526,58 @@
       "recordedOn": "2026-12-30",
       "eventDate": null,
       "effectiveDate": null
+    },
+    {
+      "fact": "하나은행은 오는 5일부터 가계 신용대출 및 마이너스통장 한도를 기존 1억원 및 5천만원 제한에서 연소득 범위 내로 확대 완화하기로 했다.",
+      "before": "일시대출은 최대 1억원, 마이너스통장 방식의 한도대출은 최대 5천만원으로 제한 운영함",
+      "meaning": "연말 총량 규제 압박에서 벗어나 연초 우량 차주 중심의 신용대출 영업을 정상화하려는 움직임이다.",
+      "next": "KB국민은행 등 타 시중은행의 대출 규제 완화 동참 여부와 연초 가계대출 잔액 증가 속도 확인 필요",
+      "id": "e-293523787d465e9c",
+      "trendId": "t-2c0323c26905ab76",
+      "trend": "가계대출 총량규제",
+      "section": "은행",
+      "level": 3,
+      "status": "reported",
+      "sources": [
+        {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4452081",
+          "title": "하나은행, 새해 신용대출 빗장 푼다…마통도 연봉까지",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-31"
+        },
+        {
+          "url": "https://www.yna.co.kr/view/AKR20261231050051002",
+          "title": "새해 은행 대출 문턱 낮아진다…KB·하나 대출 제한 완화(종합)",
+          "press": "yna.co.kr",
+          "publishedOn": "2026-12-31"
+        }
+      ],
+      "recordedOn": "2026-12-31",
+      "eventDate": null,
+      "effectiveDate": null
+    },
+    {
+      "fact": "외환당국과 한국은행은 외국환거래업무 취급절차를 개정해 외환 선도은행 선정 시 야간 시간대 시장조성에 대한 거래실적 평가 산식 인센티브를 손질한다.",
+      "before": "시간대별 거래량 가중치 중심의 평가 체계 적용",
+      "meaning": "야간 외환 거래 유동성을 높이고 시중은행의 시장조성자 참여를 유도하려는 목적이다.",
+      "next": "외국환거래업무 취급절차 개정안의 최종 확정 및 은행별 야간 데스크 운용 변화 점검",
+      "id": "e-dfe6316501c4728a",
+      "trendId": "other",
+      "trend": "기타",
+      "section": "정책",
+      "level": 3,
+      "status": "candidate",
+      "sources": [
+        {
+          "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4452062",
+          "title": "달러-원 선도은행 평가 산식도 손질…야간 시장조성 인센티브 추가",
+          "press": "news.einfomax.co.kr",
+          "publishedOn": "2026-12-31"
+        }
+      ],
+      "recordedOn": "2026-12-31",
+      "eventDate": null,
+      "effectiveDate": null
     }
   ]
 }
