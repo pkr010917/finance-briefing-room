@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026.12.31",
+  "lastUpdated": "2027.01.01",
   "trends": [
     {
       "category": "금리·정책",
@@ -406,6 +406,13 @@
       "desc": "금융그룹들이 단순 챗봇을 넘어 업무 방식·고객 접점·인력 구조까지 AI 중심으로 다시 짜는 흐름입니다. 계기는 금융당국의 망분리 규제 완화로, 클라우드와 생성형 AI를 은행 내부 업무에 쓸 수 있는 길이 열리면서 5대 금융그룹의 경쟁이 본격화됐습니다. 농협은행의 '에이전틱 AI 뱅크' 선언, KB금융의 '전 직원 AI 인재화'처럼 그룹 차원의 전환 전략이 잇따르고, AI가 스스로 업무를 처리하는 '에이전틱' 단계로 진화하는 것이 다음 승부처입니다. 이 트렌드는 점포 축소·인력 구조 재편과 맞물려 있어 금융권 취업 시장에도 직접적인 영향을 줍니다. AI 투자가 실제 비용 절감과 수익으로 이어지는지, 아니면 구호에 그치는지가 장기적인 판별 기준입니다.",
       "articles": [
         {
+          "url": "https://www.yna.co.kr/view/AKR20261230108600051",
+          "title": "BNK금융, 국산 AI 반도체 탑재 서버 도입…AI 활용 확대",
+          "press": "yna.co.kr",
+          "publishedOn": "2027-01-01",
+          "date": "2027-01-01"
+        },
+        {
           "url": "https://www.mt.co.kr/finance/2026/12/30/2026123009380177353",
           "title": "쇼핑은 '피클'이, 결제는 '은행 AI'가…빅테크·금융권 합종연횡 예고",
           "press": "mt.co.kr",
@@ -523,12 +530,6 @@
           "title": "정부가 휴머노이드 '첫 수요자' 된다…2030년까지 1천80대 구입",
           "press": "yna.co.kr",
           "url": "https://www.yna.co.kr/view/AKR20260827050100002",
-          "date": "2026-08-27"
-        },
-        {
-          "title": "코스피, 1%대 상승…기준금리 인상 이후 상승폭 축소",
-          "press": "yna.co.kr",
-          "url": "https://www.yna.co.kr/view/AKR20260827076100008",
           "date": "2026-08-27"
         }
       ],
@@ -1073,6 +1074,13 @@
       "query": "금융사고 내부통제",
       "articles": [
         {
+          "url": "https://www.yna.co.kr/view/AKR20261230171700002",
+          "title": "[뚫는AI 막는AI] ② 금융 '철통보안' 흔들…송금·결제도 안심 못해",
+          "press": "yna.co.kr",
+          "publishedOn": "2027-01-01",
+          "date": "2027-01-01"
+        },
+        {
           "url": "https://www.yna.co.kr/view/AKR20261224131100002",
           "title": "우리은행, 베트남 현지법인서 10억원대 금융사고",
           "press": "yna.co.kr",
@@ -1190,18 +1198,19 @@
           "press": "einfomax.co.kr",
           "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4437853",
           "date": "2026-10-06"
-        },
-        {
-          "title": "'700종신' 판매 중단에 중소 생보사 '패닉'…GA는 '달러보험'이 활로",
-          "press": "mt.co.kr",
-          "url": "https://www.mt.co.kr/finance/2026/10/05/2026100216555425325",
-          "date": "2026-10-05"
         }
       ],
       "id": "t-48fb6b963152fe06"
     }
   ],
   "unclassified": [
+    {
+      "url": "https://www.yna.co.kr/view/AKR20261231122500530",
+      "title": "새마을금고, 출자 1년 미만 회원도 주담대 허용",
+      "press": "yna.co.kr",
+      "publishedOn": "2027-01-01",
+      "date": "2027-01-01"
+    },
     {
       "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4452062",
       "title": "달러-원 선도은행 평가 산식도 손질…야간 시장조성 인센티브 추가",
@@ -1694,13 +1703,7 @@
       "press": "yna.co.kr",
       "url": "https://www.yna.co.kr/view/AKR20260817058700002",
       "date": "2026-08-18"
-    },
-    {
-      "title": "집중호우 이재민, 은행서 최대 5000만원 긴급생활자금 빌린다",
-      "press": "hankyung.com",
-      "url": "https://www.hankyung.com/article/202608175567i",
-      "date": "2026-08-18"
     }
   ],
-  "lastDiscoveryAt": "2026-12-24T11:06:56.156692+09:00"
+  "lastDiscoveryAt": "2027-01-01T11:21:51.592177+09:00"
 }
